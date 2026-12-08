@@ -436,7 +436,7 @@ if opcion_menu == "📋 Formulario de Registro":
             placeholder="Ej: 1",
             key=f"num_casos_{sufijo_k}",
         )
-        num_victimas= st.numbreinput(
+        num_victimas= st.number_input(
            "Número de Víctimas:",
            min_value=1,
            step=1,
