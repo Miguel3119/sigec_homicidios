@@ -8,9 +8,9 @@ import plotly.express as px
 import streamlit as st
 
 # Importaciones de tu arquitectura
-from database import SessionLocal, engine 
+from database import SessionLocal, engine
 import models
-  
+
 # Crear automáticamente las tablas en la base de datos si no existen
 models.Base.metadata.create_all(bind=engine)
 try:
@@ -24,7 +24,6 @@ st.set_page_config(
 )
 
 # Crear directorio seguro para fotos si no existe
-# CÓDIGO NUEVO:
 CARPETA_FOTOS = os.path.join("static", "fotos_indiciados")
 if not os.path.exists(CARPETA_FOTOS):
     os.makedirs(CARPETA_FOTOS)
@@ -113,7 +112,7 @@ if "df_homicidios" not in st.session_state:
         print(f"Error al cargar desde BD: {e}")
         st.session_state["df_homicidios"] = pd.DataFrame()
     finally:
-        if 'db' in locals():
+        if "db" in locals():
             db.close()
 if "contador_nro" not in st.session_state:
     st.session_state["contador_nro"] = 1
@@ -141,7 +140,7 @@ def autenticar_usuario(username_input, password_input):
             if username_input == "orlando.luna" and password_input == "3119":
                 return "IT. ORLANDO MIGUEL LUNA DELGADO", "Administrador del Sistema"
             if username_input == "mauricio.otalora" and password_input == "1234":
-                            return "IJ. MAURICIO OTALORA MANRIQUE", "editor"
+                return "IJ. MAURICIO OTALORA MANRIQUE", "editor"
             elif username_input == "oscar.ortiz" and password_input == "1234":
                 return "consulta", "lector"
             return None, None
@@ -186,7 +185,7 @@ with st.sidebar:
     st.title("📌 Menú SIGEC-H")
     st.write(f"👤 Usuario: {st.session_state['usuario_actual']}")
     st.write(f"🔑 Rol: {st.session_state['rol_usuario'].upper()}")
-    
+
     if st.session_state["rol_usuario"] == "lector":
         opciones_menu = ["📊 Consultas y Estadísticas"]
     else:
@@ -194,18 +193,18 @@ with st.sidebar:
             "📋 Formulario de Registro",
             "✏️ Editar / Modificar Caso",
             "📂 Carga Masiva (Excel/CSV)",
-            "📊 Consultas y Estadísticas"
+            "📊 Consultas y Estadísticas",
         ]
 
     opcion_menu = st.radio("Seleccione un módulo:", opciones_menu)
     st.markdown("---")
-    
+
     if st.button("🚪 Cerrar Sesión", use_container_width=True):
         st.session_state["autenticado"] = False
         st.session_state["usuario_actual"] = None
         st.session_state["rol_usuario"] = None
         st.rerun()
-    
+
 # ==========================================
 # ESTRUCTURAS DE DATOS Y LISTAS DEPENDIENTES
 # ==========================================
@@ -417,8 +416,8 @@ if opcion_menu == "📋 Formulario de Registro":
     sufijo_k = st.session_state["form_key_suffix"]
 
     st.info(f"📌 Nro. de Registro Consecutivo (Automático): `{nro_sistema}`")
-if "mensaje_exito" in st.session_state:
-    st.success(st.session_state.pop("mensaje_exito"))
+    if "mensaje_exito" in st.session_state:
+        st.success(st.session_state.pop("mensaje_exito"))
 
     st.subheader("1. Ubicación, Fecha y Tiempo")
     c1, c2, c3 = st.columns(3)
@@ -438,13 +437,13 @@ if "mensaje_exito" in st.session_state:
             placeholder="Ej: 1",
             key=f"num_casos_{sufijo_k}",
         )
-        num_victimas= st.number_input(
-           "Número de Víctimas:",
-           min_value=1,
-           step=1,
-           value=None,
-           placeholder="Ej:1",
-           key=f"num_victimas_form",
+        num_victimas_cabecera = st.number_input(
+            "Número de Víctimas:",
+            min_value=1,
+            step=1,
+            value=None,
+            placeholder="Ej: 1",
+            key=f"num_victimas_form_{sufijo_k}",
         )
         fecha_hechos = st.date_input(
             "Fecha de los hechos:", value=None, key=f"fecha_hechos_{sufijo_k}"
@@ -624,41 +623,38 @@ if "mensaje_exito" in st.session_state:
         "¿Cuántas víctimas están vinculadas a este caso?",
         min_value=1,
         max_value=10,
-        value=1,
+        value=int(num_victimas_cabecera) if num_victimas_cabecera else 1,
         step=1,
         key=f"num_victimas_{sufijo_k}",
     )
 
     datos_victimas_lista = []
     for v in range(int(num_victimas or 1)):
-        with st.expander(
-            f"👤 Datos de la Víctima #{v+1}"
-            + (" (Principal)" if v == 0 else ""),
-            expanded=(v == 0),
-        ):
+        titulo_victima = f"👤 Datos de la Víctima #{v+1}" + (" (Principal)" if v == 0 else "")
+        with st.expander(titulo_victima, expanded=(v == 0)):
             cv1, cv2, cv3 = st.columns(3)
             with cv1:
                 v_nombre = st.text_input(
-                    f"Nombre Completo:",
+                    "Nombre Completo:",
                     placeholder="Ej: Pedro José Pérez",
                     key=f"v_nom_{v}_{sufijo_k}",
                 )
                 v_sexo = st.selectbox(
-                    f"Sexo:",
+                    "Sexo:",
                     ["MASCULINO", "FEMENINO", "DIVERSO"],
                     index=None,
                     placeholder="Seleccione...",
                     key=f"v_sex_{v}_{sufijo_k}",
                 )
                 v_actor = st.selectbox(
-                    f"Actor Criminal:",
+                    "Actor Criminal:",
                     ["SI", "NO"],
                     index=None,
                     placeholder="Seleccione...",
                     key=f"v_act_{v}_{sufijo_k}",
                 )
                 v_connotacion = st.selectbox(
-                    f"Connotación y Calidad:",
+                    "Connotación y Calidad:",
                     [
                         "CAMPESINO",
                         "CONSUMIDOR SPA",
@@ -673,14 +669,14 @@ if "mensaje_exito" in st.session_state:
                 )
             with cv2:
                 v_tipo_doc = st.selectbox(
-                    f"Tipo Documento:",
+                    "Tipo Documento:",
                     ["SIN IDENTIFICAR", "CC", "CE", "PA", "TI", "PEP", "PPT"],
                     index=None,
                     placeholder="Seleccione...",
                     key=f"v_tdoc_{v}_{sufijo_k}",
                 )
                 v_num_doc = st.text_input(
-                    f"Número Documento (Solo números):",
+                    "Número Documento (Solo números):",
                     placeholder="Ej: 1075123456",
                     key=f"v_ndoc_{v}_{sufijo_k}",
                 )
@@ -688,14 +684,14 @@ if "mensaje_exito" in st.session_state:
                     st.caption("⚠️ Ingrese únicamente dígitos numéricos.")
 
                 v_pais = st.selectbox(
-                    f"País de Origen:",
+                    "País de Origen:",
                     PAISES,
                     index=None,
                     placeholder="Seleccione...",
                     key=f"v_pais_{v}_{sufijo_k}",
                 )
                 v_edad = st.number_input(
-                    f"Edad (Años):",
+                    "Edad (Años):",
                     min_value=0,
                     max_value=120,
                     step=1,
@@ -705,26 +701,26 @@ if "mensaje_exito" in st.session_state:
                 )
             with cv3:
                 v_alias = st.text_input(
-                    f"Alias Víctima:",
+                    "Alias Víctima:",
                     placeholder="Ej: El Caleño (si aplica)",
                     key=f"v_alias_{v}_{sufijo_k}",
                 )
                 v_ocupacion = st.selectbox(
-                    f"Ocupación:",
+                    "Ocupación:",
                     OCUPACIONES,
                     index=None,
                     placeholder="Seleccione...",
                     key=f"v_ocup_{v}_{sufijo_k}",
                 )
                 v_spoa = st.selectbox(
-                    f"Anotaciones SPOA:",
+                    "Anotaciones SPOA:",
                     ["SI", "NO"],
                     index=None,
                     placeholder="Seleccione...",
                     key=f"v_spoa_{v}_{sufijo_k}",
                 )
                 v_grupo = st.selectbox(
-                    f"Grupo Pertenece:",
+                    "Grupo Pertenece:",
                     ["NO APLICA", "GAO-R", "GDCO", "GDO", "OTRO"],
                     index=None,
                     placeholder="Seleccione...",
@@ -872,17 +868,17 @@ if "mensaje_exito" in st.session_state:
             col1, col2, col3 = st.columns(3)
             with col1:
                 nombre_ind = st.text_input(
-                    f"Nombre Completo:",
+                    "Nombre Completo:",
                     placeholder="Ej: Juan Carlos Pérez",
                     key=f"nombre_ind_{i}_{sufijo_k}",
                 )
                 alias_ind = st.text_input(
-                    f"Alias / Apodo:",
+                    "Alias / Apodo:",
                     placeholder="Ej: El Chino",
                     key=f"alias_ind_{i}_{sufijo_k}",
                 )
                 tipo_doc_ind = st.selectbox(
-                    f"Tipo Documento:",
+                    "Tipo Documento:",
                     ["SIN IDENTIFICAR", "CC", "CE", "PA", "TI", "PEP", "PPT"],
                     index=None,
                     placeholder="Seleccione...",
@@ -890,7 +886,7 @@ if "mensaje_exito" in st.session_state:
                 )
             with col2:
                 num_doc_ind = st.text_input(
-                    f"Número Documento (Solo números):",
+                    "Número Documento (Solo números):",
                     placeholder="Ej: 12345678",
                     key=f"ndoc_ind_{i}_{sufijo_k}",
                 )
@@ -898,7 +894,7 @@ if "mensaje_exito" in st.session_state:
                     st.caption("⚠️ Ingrese solo números.")
 
                 edad_ind = st.number_input(
-                    f"Edad (Años):",
+                    "Edad (Años):",
                     min_value=0,
                     max_value=120,
                     value=None,
@@ -906,7 +902,7 @@ if "mensaje_exito" in st.session_state:
                     key=f"edad_ind_{i}_{sufijo_k}",
                 )
                 sexo_ind = st.selectbox(
-                    f"Sexo:",
+                    "Sexo:",
                     ["MASCULINO", "FEMENINO", "POR ESTABLECER"],
                     index=None,
                     placeholder="Seleccione...",
@@ -914,14 +910,14 @@ if "mensaje_exito" in st.session_state:
                 )
             with col3:
                 capturado = st.selectbox(
-                    f"¿Capturado?:",
+                    "¿Capturado?:",
                     ["SI", "NO", "POR ESTABLECER"],
                     index=None,
                     placeholder="Seleccione...",
                     key=f"cap_ind_{i}_{sufijo_k}",
                 )
                 alias_org = st.text_input(
-                    f"Estructura / Banda:",
+                    "Estructura / Banda:",
                     placeholder="Ej: Los Flacos / Ninguna",
                     key=f"org_ind_{i}_{sufijo_k}",
                 )
@@ -1112,13 +1108,12 @@ if "mensaje_exito" in st.session_state:
     st.markdown("---")
     # Botón principal para procesar e ingresar el caso
     if st.button("💾 Guardar Registro de Caso", type="primary"):
-        # Validaciones de guardado
         errores = []
         if fecha_hechos is None:
             errores.append(
                 "Debe seleccionar la **Fecha de los Hechos** (Sección 1)."
             )
-        nc_limpia=(noticia_criminal or"").strip()  
+        nc_limpia = (noticia_criminal or "").strip()
         if not nc_limpia or not nc_limpia.isdigit():
             errores.append(
                 "Debe ingresar una **Noticia Criminal** válida conteniendo únicamente números (Sección 4)."
@@ -1159,9 +1154,6 @@ if "mensaje_exito" in st.session_state:
                 }
             )
 
-            # -------------------------------------------------------------
-            # GUARDAR DE MANERA PERMANENTE EN LA BASE DE DATOS (SQLITE)
-            # -------------------------------------------------------------
             db_guardado_exitoso = False
             try:
                 db = SessionLocal()
@@ -1199,7 +1191,7 @@ if "mensaje_exito" in st.session_state:
                     ocupacion=v_principal["ocupacion"],
                     anotaciones_spoa=v_principal["spoa"],
                     grupo_pertenecia=v_principal["grupo"],
-                    nunc=noticia_criminal,
+                    nunc=nc_limpia,
                     fiscalia=fiscalia or "",
                     investigador_asignado=inv_asignado or "",
                     estado_caso=estado_caso or "EN AVERIGUACION",
@@ -1225,20 +1217,19 @@ if "mensaje_exito" in st.session_state:
                     fecha_vencimiento_gepol=str(fecha_vencimiento) if fecha_vencimiento else None,
                     fecha_informe_final=str(fecha_inf_final) if fecha_inf_final else None,
                     fecha_captura=str(fecha_captura) if fecha_captura else None,
-                    observacion=observaciones or ""
+                    observacion=observaciones or "",
                 )
                 db.add(nuevo_homicidio)
                 db.commit()
                 db_guardado_exitoso = True
             except Exception as e:
-                if 'db' in locals():
+                if "db" in locals():
                     db.rollback()
                 st.error(f"❌ Error al guardar en base de datos SQLite: {e}")
             finally:
-                if 'db' in locals():
+                if "db" in locals():
                     db.close()
 
-            # Guardar también en la sesión temporal para visualización rápida
             if db_guardado_exitoso:
                 nuevo_registro = {
                     "Nro": nro_sistema,
@@ -1277,7 +1268,7 @@ if "mensaje_exito" in st.session_state:
                     "Grupo Pertenece": v_principal["grupo"],
                     "Victimas Resumen Completo": victimas_resumen,
                     "Caso Priorizado FGN": caso_priorizado or "NO",
-                    "Noticia Criminal": noticia_criminal,
+                    "Noticia Criminal": nc_limpia,
                     "Fiscalia": fiscalia or "",
                     "Inv Asignado": inv_asignado or "",
                     "Estado Caso": estado_caso or "EN AVERIGUACION",
@@ -1315,11 +1306,9 @@ if "mensaje_exito" in st.session_state:
                 )
                 st.session_state["contador_nro"] += 1
                 st.session_state["form_key_suffix"] += 1
-
-                st.success(
-                    f"✅ *REGISTRO EXITOSO:* El caso Nro. {nro_sistema} con Noticia Criminal {noticia_criminal} fue guardado permanentemente en la Base de Datos."
+                st.session_state["mensaje_exito"] = (
+                    f"✅ **REGISTRO EXITOSO:** El caso Nro. {nro_sistema} con Noticia Criminal {nc_limpia} fue guardado correctamente."
                 )
-                st.session_state["mensaje_exito"]=f"✅**REGISTRO EXITOSO:**El caso Nro.{nro_sistemas} con Noticia Criminal {nc_limpia} fue guardado correctamente."
                 st.rerun()
 
 # ==========================================
@@ -1376,74 +1365,73 @@ elif opcion_menu == "📂 Carga Masiva (Excel/CSV)":
             with col1:
                 if st.button("🚀 Confirmar e Importar Casos", type="primary"):
                     db_guardado_exitoso = False
-                try:
-                    db = SessionLocal()
-                    registros_insertados = 0
+                    try:
+                        db = SessionLocal()
+                        registros_insertados = 0
 
-                    for _, row in df_nuevos.iterrows():
-                        nuevo_homicidio = models.Homicidio(
-                            extemporaneo=str(row.get("Extemporaneo", "NO APLICA")),
-                            num_victimas=int(row.get("Num Victimas", 1)) if pd.notnull(row.get("Num Victimas")) else 1,
-                            num_casos=int(row.get("Num Casos", 1)) if pd.notnull(row.get("Num Casos")) else 1,
-                            fecha_hechos=str(row.get("Fecha Hechos", row.get("FECHA", ""))),
-                            mes=str(row.get("Mes", "")),
-                            hora=str(row.get("Hora", "")),
-                            distrito=str(row.get("Distrito", "")),
-                            municipio=str(row.get("Municipio", row.get("MUNICIPIO", ""))),
-                            vereda=str(row.get("Vereda", "")),
-                            barrio=str(row.get("Barrio", row.get("BARRIO", ""))),
-                            zona=str(row.get("Zona", row.get("ZONA", ""))),
-                            tipo_lugar=str(row.get("Tipo Lugar", "")),
-                            consecutivo_siedco=str(row.get("Consecutivo SIEDCO", "0")),
-                            semana=str(row.get("Semana", "")),
-                            turno_vigilancia=str(row.get("Turno Vigilancia", "")),
-                            dia=str(row.get("Dia", "")),
-                            modalidad=str(row.get("Modalidad", row.get("MODALIDAD", ""))),
-                            causa=str(row.get("Causa", "")),
-                            arma_utilizada=str(row.get("Arma Utilizada", "")),
-                            actor_criminal=str(row.get("Actor Criminal", "NO")),
-                            connotacion_victima=str(row.get("Connotacion Victima", "NO APLICA")),
-                            sexo=str(row.get("Sexo", "")),
-                            victima_nombre=str(row.get("Victima", "SIN DATO")),
-                            tipo_doc_victima=str(row.get("Tipo Doc Victima", "")),
-                            num_doc_victima=str(row.get("Num Doc Victima", "")),
-                            pais_origen=str(row.get("Pais Origen", "COLOMBIA")),
-                            edad_victima=int(row.get("Edad", 0)) if pd.notnull(row.get("Edad")) else 0,
-                            alias_victima=str(row.get("Alias Victima", "SIN ALIAS")),
-                            ocupacion=str(row.get("Ocupacion", "OTRO")),
-                            anotaciones_spoa=str(row.get("Anotaciones en SPOA como indiciado", "NO")),
-                            grupo_pertenecia=str(row.get("Grupo Pertenece", "NO APLICA")),
-                            nunc=str(row.get("Noticia Criminal", row.get("NUNC", ""))),
-                            fiscalia=str(row.get("Fiscalia", "")),
-                            investigador_asignado=str(row.get("Inv Asignado", "")),
-                            estado_caso=str(row.get("Estado Caso", row.get("ESTADO", "EN AVERIGUACION"))),
-                            avance_investigacion=str(row.get("Avance Investigacion", "SIN AVANCE")),
-                            policia_judicial=str(row.get("Policia Judicial", "")),
-                            organismo_captura=str(row.get("organismo_judicializa", "NO APLICA")),
-                            medida_aseguramiento=str(row.get("medida_aseguramiento", "NO APLICA")),
-                            sintesis_hechos=str(row.get("Sintesis", "")),
-                            indiciado_nombre=str(row.get("Indiciados Resumen", "")),
-                            ruta_foto_indiciado=str(row.get("Ruta Fotografia", "")),
-                            observacion=str(row.get("Observaciones", ""))
-                        )
-                        db.add(nuevo_homicidio)
-                        registros_insertados += 1
+                        for _, row in df_nuevos.iterrows():
+                            nuevo_homicidio = models.Homicidio(
+                                extemporaneo=str(row.get("Extemporaneo", "NO APLICA")),
+                                num_victimas=int(row.get("Num Victimas", 1)) if pd.notnull(row.get("Num Victimas")) else 1,
+                                num_casos=int(row.get("Num Casos", 1)) if pd.notnull(row.get("Num Casos")) else 1,
+                                fecha_hechos=str(row.get("Fecha Hechos", row.get("FECHA", ""))),
+                                mes=str(row.get("Mes", "")),
+                                hora=str(row.get("Hora", "")),
+                                distrito=str(row.get("Distrito", "")),
+                                municipio=str(row.get("Municipio", row.get("MUNICIPIO", ""))),
+                                vereda=str(row.get("Vereda", "")),
+                                barrio=str(row.get("Barrio", row.get("BARRIO", ""))),
+                                zona=str(row.get("Zona", row.get("ZONA", ""))),
+                                tipo_lugar=str(row.get("Tipo Lugar", "")),
+                                consecutivo_siedco=str(row.get("Consecutivo SIEDCO", "0")),
+                                semana=str(row.get("Semana", "")),
+                                turno_vigilancia=str(row.get("Turno Vigilancia", "")),
+                                dia=str(row.get("Dia", "")),
+                                modalidad=str(row.get("Modalidad", row.get("MODALIDAD", ""))),
+                                causa=str(row.get("Causa", "")),
+                                arma_utilizada=str(row.get("Arma Utilizada", "")),
+                                actor_criminal=str(row.get("Actor Criminal", "NO")),
+                                connotacion_victima=str(row.get("Connotacion Victima", "NO APLICA")),
+                                sexo=str(row.get("Sexo", "")),
+                                victima_nombre=str(row.get("Victima", "SIN DATO")),
+                                tipo_doc_victima=str(row.get("Tipo Doc Victima", "")),
+                                num_doc_victima=str(row.get("Num Doc Victima", "")),
+                                pais_origen=str(row.get("Pais Origen", "COLOMBIA")),
+                                edad_victima=int(row.get("Edad", 0)) if pd.notnull(row.get("Edad")) else 0,
+                                alias_victima=str(row.get("Alias Victima", "SIN ALIAS")),
+                                ocupacion=str(row.get("Ocupacion", "OTRO")),
+                                anotaciones_spoa=str(row.get("Anotaciones en SPOA como indiciado", "NO")),
+                                grupo_pertenecia=str(row.get("Grupo Pertenece", "NO APLICA")),
+                                nunc=str(row.get("Noticia Criminal", row.get("NUNC", ""))),
+                                fiscalia=str(row.get("Fiscalia", "")),
+                                investigador_asignado=str(row.get("Inv Asignado", "")),
+                                estado_caso=str(row.get("Estado Caso", row.get("ESTADO", "EN AVERIGUACION"))),
+                                avance_investigacion=str(row.get("Avance Investigacion", "SIN AVANCE")),
+                                policia_judicial=str(row.get("Policia Judicial", "")),
+                                organismo_captura=str(row.get("organismo_judicializa", "NO APLICA")),
+                                medida_aseguramiento=str(row.get("medida_aseguramiento", "NO APLICA")),
+                                sintesis_hechos=str(row.get("Sintesis", "")),
+                                indiciado_nombre=str(row.get("Indiciados Resumen", "")),
+                                ruta_foto_indiciado=str(row.get("Ruta Fotografia", "")),
+                                observacion=str(row.get("Observaciones", "")),
+                            )
+                            db.add(nuevo_homicidio)
+                            registros_insertados += 1
 
-                    db.commit()
-                    db_guardado_exitoso = True
-                except Exception as ex:
-                    if 'db' in locals():
-                        db.rollback()
-                    st.error(f"❌ Error al guardar en SQLite: {ex}")
-                finally:
-                    if 'db' in locals():
-                        db.close()
+                        db.commit()
+                        db_guardado_exitoso = True
+                    except Exception as ex:
+                        if "db" in locals():
+                            db.rollback()
+                        st.error(f"❌ Error al guardar en SQLite: {ex}")
+                    finally:
+                        if "db" in locals():
+                            db.close()
 
-                if db_guardado_exitoso:
-                    # Limpiar la variable de sesión para obligar a leer de SQLite
-                    st.session_state.pop("df_homicidios", None)
-                    st.success(f"🎉 *REGISTRO EXITOSO:* Se han importado {registros_insertados} casos permanentemente a la Base de Datos.")
-                    st.balloons()
+                    if db_guardado_exitoso:
+                        st.session_state.pop("df_homicidios", None)
+                        st.success(f"🎉 *REGISTRO EXITOSO:* Se han importado {registros_insertados} casos permanentemente a la Base de Datos.")
+                        st.balloons()
             with col2:
                 if st.button("🗑️ Cancelar y Limpiar Todo"):
                     st.session_state["df_homicidios"] = pd.DataFrame()
@@ -1458,38 +1446,37 @@ elif opcion_menu == "📂 Carga Masiva (Excel/CSV)":
 # MÓDULO: EDITAR / MODIFICAR CASO (CON SOPORTE DE FOTO)
 # =================================================================
 elif opcion_menu == "✏️ Editar / Modificar Caso":
-    st.title("✏️️ Edición y Actualización de Casos")
-    
+    st.title("✏ Edición y Actualización de Casos")
+
     db = SessionLocal()
     casos = db.query(models.Homicidio).all()
-    
+
     if not casos:
         st.info("No hay registros guardados en la base de datos para editar.")
         db.close()
     else:
         dict_casos = {f"{c.nunc} - {c.victima_nombre} ({c.fecha_hechos})": c.id for c in casos}
         opcion_sel = st.selectbox("Seleccione el caso que desea modificar:", ["Seleccione..."] + list(dict_casos.keys()))
-        
+
         if opcion_sel != "Seleccione...":
             caso_id = dict_casos[opcion_sel]
             caso_db = db.query(models.Homicidio).filter(models.Homicidio.id == caso_id).first()
-            
+
             with st.form("form_edicion", clear_on_submit=False):
                 st.subheader(f"Editando Registro NUNC: {caso_db.nunc}")
-                
+
                 col1, col2 = st.columns(2)
-                
+
                 with col1:
                     nuevo_estado = st.selectbox(
-                        "Estado del Caso", 
-                        ["EN AVERIGUACION", "ESCLARECIDO", "ARCHIVADO"], 
-                        index=["EN AVERIGUACION", "ESCLARECIDO", "ARCHIVADO"].index(caso_db.estado_caso) if caso_db.estado_caso in ["EN AVERIGUACION", "ESCLARECIDO", "ARCHIVADO"] else 0
+                        "Estado del Caso",
+                        ["EN AVERIGUACION", "ESCLARECIDO", "ARCHIVADO"],
+                        index=["EN AVERIGUACION", "ESCLARECIDO", "ARCHIVADO"].index(caso_db.estado_caso) if caso_db.estado_caso in ["EN AVERIGUACION", "ESCLARECIDO", "ARCHIVADO"] else 0,
                     )
                     nuevo_avance = st.text_input("Avance Investigación", value=caso_db.avance_investigacion or "")
                     nuevo_inv = st.text_input("Investigador Asignado", value=caso_db.investigador_asignado or "")
                     nueva_fiscalia = st.text_input("Fiscalía", value=caso_db.fiscalia or "")
-                    
-                    # --- MUESTRA FOTO ACTUAL ---
+
                     st.markdown("*Fotografía Actual:*")
                     if caso_db.ruta_foto_indiciado and os.path.exists(str(caso_db.ruta_foto_indiciado)) and str(caso_db.ruta_foto_indiciado) != "SIN FOTO":
                         st.image(str(caso_db.ruta_foto_indiciado), caption="Foto registrada", width=160)
@@ -1501,26 +1488,23 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                     nuevo_actor = st.text_input("Actor Criminal", value=caso_db.actor_criminal or "")
                     nueva_sintesis = st.text_area("Síntesis de los Hechos", value=caso_db.sintesis_hechos or "", height=100)
                     nuevas_obs = st.text_input("Observaciones", value=caso_db.observacion or "")
-                    
-                    # --- OPTION PARA REEMPLAZAR FOTO ---
+
                     nueva_foto = st.file_uploader("📸 Actualizar / Cambiar Fotografía (Opcional)", type=["jpg", "jpeg", "png"])
 
                 btn_actualizar = st.form_submit_button("💾 Guardar Cambios en Base de Datos", type="primary")
-                
+
                 if btn_actualizar:
                     try:
-                        # Si se adjuntó una nueva foto, procesarla y guardar en disco
                         if nueva_foto is not None:
                             ext = os.path.splitext(nueva_foto.name)[1]
                             nombre_foto = f"indiciado_{caso_db.nunc}_{uuid.uuid4().hex[:6]}{ext}"
                             ruta_guardado = os.path.join(CARPETA_FOTOS, nombre_foto)
-                            
+
                             with open(ruta_guardado, "wb") as f:
                                 f.write(nueva_foto.getbuffer())
-                            
+
                             caso_db.ruta_foto_indiciado = ruta_guardado
 
-                        # Actualización de text inputs
                         caso_db.estado_caso = nuevo_estado
                         caso_db.avance_investigacion = nuevo_avance
                         caso_db.investigador_asignado = nuevo_inv
@@ -1529,57 +1513,128 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                         caso_db.actor_criminal = nuevo_actor
                         caso_db.sintesis_hechos = nueva_sintesis
                         caso_db.observacion = nuevas_obs
-                        
+
                         db.commit()
-                        st.session_state.pop("df_homicidios", None) # Refrescar caché en sesión
+                        st.session_state.pop("df_homicidios", None)
                         st.success("✅ ¡Caso y fotografía actualizados exitosamente en la base de datos!")
                         st.balloons()
                     except Exception as e:
                         db.rollback()
                         st.error(f"❌ Error al actualizar el registro: {e}")
-            db.close()
+        db.close()
+
 # =============================================================================
-# VISTA DE CONSULTAS Y ESTADÍSTICAS
+# VISTA DE CONSULTAS Y ESTADÍSTICAS (BUSCADOR + FILTRO POR TODAS LAS VARIABLES)
 # =============================================================================
-if opcion_menu == "📊 Consultas y Estadísticas":
+elif opcion_menu == "📊 Consultas y Estadísticas":
     st.title("📊 Consultas y Estadísticas")
 
-    # Lectura directa y limpia desde la base de datos SQLite
     try:
         import sqlite3
         conn = sqlite3.connect("sigec_homicidios.db")
         df_casos = pd.read_sql("SELECT * FROM homicidios", con=conn)
         conn.close()
-    except Exception as e:
+    except Exception:
         df_casos = pd.DataFrame()
 
     if df_casos.empty:
         st.info("No hay registros almacenados en la base de datos.")
     else:
+        st.subheader("🔎 Motor de Búsqueda y Filtros por Todas las Variables")
+
+        # 1. Buscador global de texto en cualquier columna
+        col_busq1, col_busq2 = st.columns([2, 1])
+        with col_busq1:
+            texto_busqueda = st.text_input(
+                "🔍 Búsqueda rápida (NUNC, víctima, indiciado, municipio, barrio, investigador, síntesis, etc.):",
+                placeholder="Escriba cualquier palabra o número para buscar en toda la base...",
+                key="busqueda_global",
+            ).strip()
+        with col_busq2:
+            if "fecha_hechos" in df_casos.columns:
+                fechas_validas = pd.to_datetime(df_casos["fecha_hechos"], errors="coerce").dropna()
+                if not fechas_validas.empty:
+                    rango_fechas = st.date_input(
+                        "📅 Filtrar por rango de Fecha de Hechos:",
+                        value=(fechas_validas.min().date(), fechas_validas.max().date()),
+                        key="filtro_rango_fechas",
+                    )
+                else:
+                    rango_fechas = None
+            else:
+                rango_fechas = None
+
+        # 2. Selector dinámico de cualquier variable de la base de datos
+        todas_variables = [c for c in df_casos.columns if c not in ["ruta_foto_indiciado"]]
+        variables_filtrar = st.multiselect(
+            "🎛️ Seleccione las variables por las que desea filtrar:",
+            options=todas_variables,
+            default=[c for c in ["distrito", "municipio", "mes", "modalidad", "estado_caso"] if c in todas_variables],
+            key="vars_filtro_dinamico",
+        )
+
+        df_filtrado = df_casos.copy()
+
+        # Aplicar filtro de rango de fechas si aplica
+        if rango_fechas and isinstance(rango_fechas, tuple) and len(rango_fechas) == 2 and "fecha_hechos" in df_filtrado.columns:
+            f_inicio, f_fin = rango_fechas
+            serie_fechas = pd.to_datetime(df_filtrado["fecha_hechos"], errors="coerce").dt.date
+            df_filtrado = df_filtrado[(serie_fechas >= f_inicio) & (serie_fechas <= f_fin)]
+
+        # Aplicar búsqueda global de texto en todas las columnas
+        if texto_busqueda:
+            patron = re.escape(texto_busqueda)
+            mascara_texto = df_filtrado.astype(str).apply(
+                lambda col: col.str.contains(patron, case=False, na=False)
+            ).any(axis=1)
+            df_filtrado = df_filtrado[mascara_texto]
+
+        # Renderizar filtros en cuadrícula de 3 columnas para cada variable elegida
+        if variables_filtrar:
+            cols_filtros = st.columns(3)
+            for idx, col_nombre in enumerate(variables_filtrar):
+                with cols_filtros[idx % 3]:
+                    valores_unicos = sorted(
+                        [v for v in df_filtrado[col_nombre].dropna().astype(str).unique().tolist() if v.strip() != ""]
+                    )
+                    seleccionados = st.multiselect(
+                        f"Filtrar `{col_nombre}`:",
+                        options=valores_unicos,
+                        key=f"filtro_var_{col_nombre}",
+                    )
+                    if seleccionados:
+                        df_filtrado = df_filtrado[df_filtrado[col_nombre].astype(str).isin(seleccionados)]
+
+        # Indicadores resumen sobre los datos filtrados
+        k1, k2, k3 = st.columns(3)
+        with k1:
+            st.metric("📋 Registros encontrados", len(df_filtrado))
+        with k2:
+            total_vic = pd.to_numeric(df_filtrado["num_victimas"], errors="coerce").fillna(0).sum() if "num_victimas" in df_filtrado.columns else len(df_filtrado)
+            st.metric("🩸 Total Víctimas", int(total_vic))
+        with k3:
+            esclarecidos = (df_filtrado["estado_caso"].astype(str).str.upper() == "ESCLARECIDO").sum() if "estado_caso" in df_filtrado.columns else 0
+            st.metric("✅ Casos Esclarecidos", int(esclarecidos))
+
+        st.markdown("### 📄 Resultados de la Consulta")
+        st.dataframe(df_filtrado, use_container_width=True)
+
+        csv_export = df_filtrado.to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "⬇️ Descargar resultados filtrados (CSV)",
+            data=csv_export,
+            file_name="consulta_homicidios_filtrada.csv",
+            mime="text/csv",
+        )
+
         st.markdown("---")
-        st.subheader("📊 Tabla Dinámica Interactiva")
+        st.subheader("📊 Tabla Dinámica Interactiva (Todas las Variables)")
 
-        col_f1, col_f2, col_f3 = st.columns(3)
-        with col_f1:
-            municipios_disp = ["Todos"] + sorted(df_casos["municipio"].dropna().astype(str).unique().tolist()) if "municipio" in df_casos.columns else ["Todos"]
-            muni_sel = st.selectbox("Filtrar por Municipio", municipios_disp, key="din_muni")
-        with col_f2:
-            meses_disp = ["Todos"] + sorted(df_casos["mes"].dropna().astype(str).unique().tolist()) if "mes" in df_casos.columns else ["Todos"]
-            mes_sel = st.selectbox("Filtrar por Mes", meses_disp, key="din_mes")
-        with col_f3:
-            distritos_disp = ["Todos"] + sorted(df_casos["distrito"].dropna().astype(str).unique().tolist()) if "distrito" in df_casos.columns else ["Todos"]
-            dist_sel = st.selectbox("Filtrar por Distrito", distritos_disp, key="din_dist")
-
-        df_piv = df_casos.copy()
-        if muni_sel != "Todos" and "municipio" in df_piv.columns:
-            df_piv = df_piv[df_piv["municipio"].astype(str) == muni_sel]
-        if mes_sel != "Todos" and "mes" in df_piv.columns:
-            df_piv = df_piv[df_piv["mes"].astype(str) == mes_sel]
-        if dist_sel != "Todos" and "distrito" in df_piv.columns:
-            df_piv = df_piv[df_piv["distrito"].astype(str) == dist_sel]
-
-        cols_posibles = [c for c in ["municipio", "distrito", "mes", "extemporaneo", "zona", "tipo_lugar", "arma_utilizada", "sexo_victima"] if c in df_piv.columns]
-        valores_posibles = [c for c in ["num_victimas", "num_casos", "id"] if c in df_piv.columns]
+        cols_posibles = [
+            c for c in df_filtrado.columns
+            if c not in ["id", "sintesis_hechos", "observacion", "ruta_foto_indiciado", "coordenada_lat", "coordenada_lng"]
+        ]
+        valores_posibles = [c for c in ["num_victimas", "num_casos", "id", "total_oc_obtenidas", "oc_pendientes", "capturados_flagrancia", "capturados_oc"] if c in df_filtrado.columns]
 
         c1, c2, c3, c4 = st.columns(4)
         with c1:
@@ -1587,31 +1642,32 @@ if opcion_menu == "📊 Consultas y Estadísticas":
                 "Filas",
                 options=cols_posibles,
                 default=[c for c in ["municipio", "mes"] if c in cols_posibles],
-                key="din_filas"
+                key="din_filas",
             )
         with c2:
             columnas_piv = st.multiselect(
                 "Columnas (opcional)",
                 options=[c for c in cols_posibles if c not in filas],
                 default=[],
-                key="din_cols"
+                key="din_cols",
             )
         with c3:
             valor_sel = st.selectbox(
                 "Campo a calcular",
                 options=valores_posibles,
                 index=0 if valores_posibles else None,
-                key="din_val"
+                key="din_val",
             )
         with c4:
             operacion = st.selectbox(
                 "Operación",
                 options=["sum", "count"],
                 format_func=lambda x: "Suma" if x == "sum" else "Conteo de registros",
-                key="din_op"
+                key="din_op",
             )
 
-        if filas and valor_sel and not df_piv.empty:
+        if filas and valor_sel and not df_filtrado.empty:
+            df_piv = df_filtrado.copy()
             df_piv[valor_sel] = pd.to_numeric(df_piv[valor_sel], errors="coerce").fillna(0)
             tabla_dinamica = pd.pivot_table(
                 df_piv,
@@ -1621,7 +1677,7 @@ if opcion_menu == "📊 Consultas y Estadísticas":
                 aggfunc=operacion,
                 fill_value=0,
                 margins=True,
-                margins_name="TOTAL"
+                margins_name="TOTAL",
             )
             st.dataframe(tabla_dinamica, use_container_width=True)
         else:
