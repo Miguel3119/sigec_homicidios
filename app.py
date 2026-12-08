@@ -8,15 +8,15 @@ import plotly.express as px
 import streamlit as st
 
 # Importaciones de tu arquitectura
+from database import SessionLocal, engine 
+import models
+  
+# Crear automáticamente las tablas en la base de datos si no existen
+models.Base.metadata.create_all(bind=engine)
 try:
     from auth import verify_password
-    from database import SessionLocal, engine
-    import models
-
-    # Crear automáticamente las tablas en la base de datos si no existen
-    models.Base.metadata.create_all(bind=engine)
 except ImportError as e:
-    print(f"Error al importar módulos de base de datos: {e}")
+    st.warning(f"Aviso al importar auth: {e}")
 
 # Configuración inicial de la página
 st.set_page_config(
