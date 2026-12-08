@@ -417,7 +417,8 @@ if opcion_menu == "📋 Formulario de Registro":
     sufijo_k = st.session_state["form_key_suffix"]
 
     st.info(f"📌 Nro. de Registro Consecutivo (Automático): `{nro_sistema}`")
-if "mensaje_exito(st.session_state.pop("mensaje_exito"))
+if "mensaje_exito" in st.session_state:
+    st.success(st.session_state.pop("mensaje_exito"))
 
     st.subheader("1. Ubicación, Fecha y Tiempo")
     c1, c2, c3 = st.columns(3)
