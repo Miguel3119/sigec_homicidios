@@ -417,6 +417,7 @@ if opcion_menu == "📋 Formulario de Registro":
     sufijo_k = st.session_state["form_key_suffix"]
 
     st.info(f"📌 Nro. de Registro Consecutivo (Automático): `{nro_sistema}`")
+if "mensaje_exito(st.session_state.pop("mensaje_exito"))
 
     st.subheader("1. Ubicación, Fecha y Tiempo")
     c1, c2, c3 = st.columns(3)
@@ -1317,6 +1318,7 @@ if opcion_menu == "📋 Formulario de Registro":
                 st.success(
                     f"✅ *REGISTRO EXITOSO:* El caso Nro. {nro_sistema} con Noticia Criminal {noticia_criminal} fue guardado permanentemente en la Base de Datos."
                 )
+                st.session_state["mensaje_exito"]=f"✅**REGISTRO EXITOSO:**El caso Nro.{nro_sistemas} con Noticia Criminal {nc_limpia} fue guardado correctamente."
                 st.rerun()
 
 # ==========================================
