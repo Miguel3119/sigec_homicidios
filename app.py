@@ -1612,8 +1612,8 @@ if opcion_menu == "📊 Consultas y Estadísticas":
        )
 
     if filas and valor_sel and not df_piv.empty:
-         df_piv[valor_sel] = pd.to_numeric(df_piv[valor_sel], errors="coerce").fillna(0)
-         tabla_dinamica = pd.pivot_table(
+             df_piv[valor_sel] = pd.to_numeric(df_piv[valor_sel], errors="coerce").fillna(0)
+             tabla_dinamica = pd.pivot_table(
              df_piv,
              values=valor_sel,
              index=filas,
@@ -1623,10 +1623,10 @@ if opcion_menu == "📊 Consultas y Estadísticas":
              margins=True,
              margins_name="TOTAL"
        )
-        st.dataframe(tabla_dinamica, use_container_width=True)
+            st.dataframe(tabla_dinamica, use_container_width=True)
     else:
-        st.info("Selecciona al menos una **Fila** y un **Campo a calcular** para generar la tabla dinámica.")
-        tab1, tab2 = st.tabs(["🔍 Registros Guardados", "📈 Estadísticas"])
+            st.info("Selecciona al menos una **Fila** y un **Campo a calcular** para generar la tabla dinámica.")
+            tab1, tab2 = st.tabs(["🔍 Registros Guardados", "📈 Estadísticas"])
         
     with tab1:
             st.subheader("Tabla de Registros")
