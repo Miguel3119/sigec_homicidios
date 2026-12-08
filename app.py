@@ -1543,7 +1543,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
 # =============================================================================
 if opcion_menu == "📊 Consultas y Estadísticas":
     st.title("📊 Consultas y Estadísticas")
-    
+
     # Lectura directa y limpia desde la base de datos SQLite
     try:
         import sqlite3
@@ -1552,7 +1552,7 @@ if opcion_menu == "📊 Consultas y Estadísticas":
         conn.close()
     except Exception as e:
         df_casos = pd.DataFrame()
-        
+
     if df_casos.empty:
         st.info("No hay registros almacenados en la base de datos.")
     else:
@@ -1560,80 +1560,69 @@ if opcion_menu == "📊 Consultas y Estadísticas":
         st.subheader("📊 Tabla Dinámica Interactiva")
 
         col_f1, col_f2, col_f3 = st.columns(3)
-    with col_f1:
-        municipios_disp = ["Todos"] + sorted(df_casos["municipio"].dropna().astype(str).unique().tolist()) if "municipio" in df_casos.columns else ["Todos"]
-        muni_sel = st.selectbox("Filtrar por Municipio", municipios_disp, key="din_muni")
-    with col_f2:
-        meses_disp = ["Todos"] + sorted(df_casos["mes"].dropna().astype(str).unique().tolist()) if "mes" in df_casos.columns else ["Todos"]
-        mes_sel = st.selectbox("Filtrar por Mes", meses_disp, key="din_mes")
-    with col_f3:
-        distritos_disp = ["Todos"] + sorted(df_casos["distrito"].dropna().astype(str).unique().tolist()) if "distrito" in df_casos.columns else ["Todos"]
-        dist_sel = st.selectbox("Filtrar por Distrito", distritos_disp, key="din_dist")
+        with col_f1:
+            municipios_disp = ["Todos"] + sorted(df_casos["municipio"].dropna().astype(str).unique().tolist()) if "municipio" in df_casos.columns else ["Todos"]
+            muni_sel = st.selectbox("Filtrar por Municipio", municipios_disp, key="din_muni")
+        with col_f2:
+            meses_disp = ["Todos"] + sorted(df_casos["mes"].dropna().astype(str).unique().tolist()) if "mes" in df_casos.columns else ["Todos"]
+            mes_sel = st.selectbox("Filtrar por Mes", meses_disp, key="din_mes")
+        with col_f3:
+            distritos_disp = ["Todos"] + sorted(df_casos["distrito"].dropna().astype(str).unique().tolist()) if "distrito" in df_casos.columns else ["Todos"]
+            dist_sel = st.selectbox("Filtrar por Distrito", distritos_disp, key="din_dist")
 
-    df_piv = df_casos.copy()
-    if muni_sel != "Todos" and "municipio" in df_piv.columns:
-        df_piv = df_piv[df_piv["municipio"].astype(str) == muni_sel]
-    if mes_sel != "Todos" and "mes" in df_piv.columns:
-        df_piv = df_piv[df_piv["mes"].astype(str) == mes_sel]
-    if dist_sel != "Todos" and "distrito" in df_piv.columns:
-        df_piv = df_piv[df_piv["distrito"].astype(str) == dist_sel]
- 
-    cols_posibles = [c for c in ["municipio", "distrito", "mes", "extemporaneo", "zona", "tipo_lugar", "arma_utilizada", "sexo_victima"] if c in df_piv.columns]
-    valores_posibles = [c for c in ["num_victimas", "num_casos", "id"] if c in df_piv.columns]
+        df_piv = df_casos.copy()
+        if muni_sel != "Todos" and "municipio" in df_piv.columns:
+            df_piv = df_piv[df_piv["municipio"].astype(str) == muni_sel]
+        if mes_sel != "Todos" and "mes" in df_piv.columns:
+            df_piv = df_piv[df_piv["mes"].astype(str) == mes_sel]
+        if dist_sel != "Todos" and "distrito" in df_piv.columns:
+            df_piv = df_piv[df_piv["distrito"].astype(str) == dist_sel]
 
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        filas = st.multiselect(
-            "Filas",
-            options=cols_posibles,
-            default=[c for c in ["municipio", "mes"] if c in cols_posibles],
-            key="din_filas"
-        )
-    with c2:
-        columnas_piv = st.multiselect(
-            "Columnas (opcional)",
-            options=[c for c in cols_posibles if c not in filas],
-            default=[],
-        key="din_cols"
-       )
-    with c3:
-        valor_sel = st.selectbox(
-            "Campo a calcular",
-            options=valores_posibles,
-            index=0 if valores_posibles else None,
-            key="din_val"
-       )
-    with c4:
-         operacion = st.selectbox(
-         "Operación",
-          options=["sum", "count"],
-          format_func=lambda x: "Suma" if x == "sum" else "Conteo de registros",
-          key="din_op"
-       )
+        cols_posibles = [c for c in ["municipio", "distrito", "mes", "extemporaneo", "zona", "tipo_lugar", "arma_utilizada", "sexo_victima"] if c in df_piv.columns]
+        valores_posibles = [c for c in ["num_victimas", "num_casos", "id"] if c in df_piv.columns]
 
-    if filas and valor_sel and not df_piv.empty:
-     df_piv[valor_sel] = pd.to_numeric(df_piv[valor_sel], errors="coerce").fillna(0)
-     tabla_dinamica = pd.pivot_table(
-     df_piv,
-     values=valor_sel,
-     index=filas,
-     columns=columnas_piv if columnas_piv else None,
-     aggfunc=operacion,
-     fill_value=0,
-     margins=True,
-     margins_name="TOTAL"
-    )
-     st.dataframe(tabla_dinamica, use_container_width=True)
-    else:
-     st.info("Selecciona al menos una **Fila** y un **Campo a calcular** para generar la tabla dinámica.")
-            tab1, tab2 = st.tabs(["🔍 Registros Guardados", "📈 Estadísticas"])
-        
-    with tab1:
-            st.subheader("Tabla de Registros")
-            st.dataframe(df_casos, use_container_width=True)
-            
-    with tab2:
-            st.subheader("Métricas Generales")
-            st.metric("Total de Casos", len(df_casos))
-            if "municipio" in df_casos.columns:
-                st.bar_chart(df_casos["municipio"].value_counts())
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            filas = st.multiselect(
+                "Filas",
+                options=cols_posibles,
+                default=[c for c in ["municipio", "mes"] if c in cols_posibles],
+                key="din_filas"
+            )
+        with c2:
+            columnas_piv = st.multiselect(
+                "Columnas (opcional)",
+                options=[c for c in cols_posibles if c not in filas],
+                default=[],
+                key="din_cols"
+            )
+        with c3:
+            valor_sel = st.selectbox(
+                "Campo a calcular",
+                options=valores_posibles,
+                index=0 if valores_posibles else None,
+                key="din_val"
+            )
+        with c4:
+            operacion = st.selectbox(
+                "Operación",
+                options=["sum", "count"],
+                format_func=lambda x: "Suma" if x == "sum" else "Conteo de registros",
+                key="din_op"
+            )
+
+        if filas and valor_sel and not df_piv.empty:
+            df_piv[valor_sel] = pd.to_numeric(df_piv[valor_sel], errors="coerce").fillna(0)
+            tabla_dinamica = pd.pivot_table(
+                df_piv,
+                values=valor_sel,
+                index=filas,
+                columns=columnas_piv if columnas_piv else None,
+                aggfunc=operacion,
+                fill_value=0,
+                margins=True,
+                margins_name="TOTAL"
+            )
+            st.dataframe(tabla_dinamica, use_container_width=True)
+        else:
+            st.info("Selecciona al menos una Fila y un Campo a calcular para generar la tabla dinámica.")
