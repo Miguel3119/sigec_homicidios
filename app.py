@@ -1622,7 +1622,7 @@ if opcion_menu == "📊 Consultas y Estadísticas":
              fill_value=0,
              margins=True,
              margins_name="TOTAL"
-      )
+       )
         st.dataframe(tabla_dinamica, use_container_width=True)
     else:
         st.info("Selecciona al menos una **Fila** y un **Campo a calcular** para generar la tabla dinámica.")
