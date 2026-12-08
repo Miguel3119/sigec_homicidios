@@ -442,7 +442,7 @@ if opcion_menu == "📋 Formulario de Registro":
            step=1,
            value=None,
            placeholder="Ej:1",
-           key=f"num_victimas_{sufijo_K}",
+           key=f"num_victimas_form",
         )
         fecha_hechos = st.date_input(
             "Fecha de los hechos:", value=None, key=f"fecha_hechos_{sufijo_k}"
