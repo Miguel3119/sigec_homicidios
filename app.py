@@ -436,6 +436,14 @@ if opcion_menu == "📋 Formulario de Registro":
             placeholder="Ej: 1",
             key=f"num_casos_{sufijo_k}",
         )
+        num_victimas= st.numbreinput(
+           "Número de Víctimas:",
+           min_value=1,
+           step=1,
+           value=None,
+           placeholder="Ej:1",
+           key=f"num_victimas_{sufijo_K}",
+        )
         fecha_hechos = st.date_input(
             "Fecha de los hechos:", value=None, key=f"fecha_hechos_{sufijo_k}"
         )
