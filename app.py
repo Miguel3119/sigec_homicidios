@@ -1116,7 +1116,8 @@ if opcion_menu == "📋 Formulario de Registro":
             errores.append(
                 "Debe seleccionar la **Fecha de los Hechos** (Sección 1)."
             )
-        if not noticia_criminal or not noticia_criminal.isdigit():
+        nc_limpia=(noticia_criminal or"").strip()  
+        if not nc_limpia or not nc_limpia.isdigit():
             errores.append(
                 "Debe ingresar una **Noticia Criminal** válida conteniendo únicamente números (Sección 4)."
             )
