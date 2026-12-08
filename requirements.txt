@@ -6,3 +6,4 @@ openpyxl
 reportlab
 passlib
 python-jose[cryptografhy]
+fastapi
