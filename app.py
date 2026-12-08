@@ -1623,7 +1623,7 @@ if opcion_menu == "📊 Consultas y Estadísticas":
              margins=True,
              margins_name="TOTAL"
        )
-       st.dataframe(tabla_dinamica, use_container_width=True)
+        st.dataframe(tabla_dinamica, use_container_width=True)
     else:
         st.info("Selecciona al menos una **Fila** y un **Campo a calcular** para generar la tabla dinámica.")
         tab1, tab2 = st.tabs(["🔍 Registros Guardados", "📈 Estadísticas"])
