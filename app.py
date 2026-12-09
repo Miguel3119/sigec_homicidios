@@ -11,6 +11,8 @@ import streamlit as st
 # Importaciones de tu arquitectura
 from database import SessionLocal, engine
 import models
+from seed_users import asegurar_usuarios_iniciales
+asegurar_usuarios_iniciales()
 
 # Crear automáticamente las tablas en la base de datos si no existen
 models.Base.metadata.create_all(bind=engine)
