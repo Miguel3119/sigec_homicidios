@@ -82,3 +82,13 @@ class Homicidio(Base):
     observacion = Column(Text)
     usuario_registro_id = Column(Integer, ForeignKey("usuarios.id"))
     fecha_registro = Column(DateTime(timezone=True), server_default=func.now())
+    class AuditoriaLog(Base):
+    __tablename__ = "auditoria_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    fecha_hora = Column(String, index=True)
+    usuario = Column(String, index=True)
+    rol = Column(String)
+    accion = Column(String, index=True)
+    nunc_afectado = Column(String, index=True)
+    detalle = Column(String)
