@@ -176,42 +176,46 @@ if "form_key_suffix" not in st.session_state:
 
 # Función de autenticación con control de roles
 def autenticar_usuario(username_input, password_input):
-    u = (username_input or "").strip().lower()
-    p = (password_input or "").strip()
+    identificador = (username_input or "").strip().lower()
+    password = (password_input or "").strip()
 
-    # Reglas explícitas de roles por usuario
-    if u == "orlando.luna" and p == "3119":
-        return "IT. ORLANDO MIGUEL LUNA DELGADO", "Administrador del Sistema"
-    if u == "oscar.ortiz" and p == "1234":
-        return "oscar.ortiz", "lector"
-    if u == "carlos.villada" and p == "1234":
-        return "carlos.villada", "editor"
-    if u == "mauricio.otalora" and p == "1234":
-        return "IJ. MAURICIO OTALORA MANRIQUE", "editor"
+    if not identificador or not password:
+        return None, None
 
     try:
         db = SessionLocal()
         try:
-            user_db = (
-                db.query(models.User)
-                .filter(models.User.username == u)
+            usuario_db = (
+                db.query(models.Usuario)
+                .filter(models.Usuario.correo == identificador)
                 .first()
             )
-            if user_db and verify_password(p, user_db.hashed_password):
-                rol_db = getattr(user_db, "role", "editor")
-                if u == "oscar.ortiz":
-                    rol_db = "lector"
-                elif u == "carlos.villada":
-                    rol_db = "editor"
-                elif u == "orlando.luna":
-                    rol_db = "Administrador del Sistema"
-                return user_db.username, rol_db
+            if usuario_db and verify_password(password, usuario_db.password_hash):
+                rol_asignado = str(usuario_db.rol or "lector").strip()
+
+                # Reglas explícitas de roles por usuario
+                if identificador == "oscar.ortiz":
+                    rol_asignado = "lector"
+                elif identificador in {"carlos.villada", "mauricio.otalora"}:
+                    rol_asignado = "editor"
+                elif identificador == "orlando.luna":
+                    rol_asignado = "Administrador del Sistema"
+
+                nombre_base = (usuario_db.nombre_completo or usuario_db.correo).strip()
+                correo_funcionario = (usuario_db.correo or "").strip()
+                etiqueta_funcionario = (
+                    f"{nombre_base} ({correo_funcionario})"
+                    if correo_funcionario
+                    else nombre_base
+                )
+                return etiqueta_funcionario, rol_asignado
+
             return None, None
         finally:
             db.close()
-    except Exception:
+    except Exception as e:
+        print(f"Error en autenticación: {e}")
         return None, None
-
 
 # ==========================================
 # 0. CONTROL DE ACCESO (LOGIN)
