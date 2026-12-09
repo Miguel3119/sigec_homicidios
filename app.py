@@ -1,8 +1,9 @@
 import datetime
 import os
 import re
+import sqlite3
 import uuid
-from datetime import datetime as dt, timedelta
+from datetime import datetime as dt, timedelta, timezone
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -17,6 +18,51 @@ try:
     from auth import verify_password
 except ImportError as e:
     st.warning(f"Aviso al importar auth: {e}")
+
+# Zona horaria Colombia (UTC-5) para bitácora de auditoría
+ZONA_COLOMBIA = timezone(timedelta(hours=-5))
+
+
+def registrar_auditoria(
+    accion: str,
+    detalle: str = "",
+    nunc_afectado: str = "N/A",
+    usuario_override: str = None,
+    rol_override: str = None,
+):
+    """Registra trazabilidad de ingresos, registros, ediciones, cargas masivas y descargas."""
+    try:
+        db = SessionLocal()
+        ahora_col = dt.now(ZONA_COLOMBIA).strftime("%Y-%m-%d %H:%M:%S")
+        usuario_log = (
+            usuario_override
+            or st.session_state.get("usuario_actual")
+            or "ANONIMO"
+        )
+        rol_log = (
+            rol_override
+            or st.session_state.get("rol_usuario")
+            or "SIN_ROL"
+        )
+
+        nuevo_log = models.AuditoriaLog(
+            fecha_hora=ahora_col,
+            usuario=str(usuario_log),
+            rol=str(rol_log),
+            accion=accion,
+            nunc_afectado=str(nunc_afectado or "N/A"),
+            detalle=str(detalle),
+        )
+        db.add(nuevo_log)
+        db.commit()
+    except Exception as e:
+        if "db" in locals():
+            db.rollback()
+        print(f"Error guardando auditoría: {e}")
+    finally:
+        if "db" in locals():
+            db.close()
+
 
 # Configuración inicial de la página
 st.set_page_config(
@@ -114,8 +160,16 @@ if "df_homicidios" not in st.session_state:
     finally:
         if "db" in locals():
             db.close()
+
 if "contador_nro" not in st.session_state:
-    st.session_state["contador_nro"] = 1
+    try:
+        db_cnt = SessionLocal()
+        total_existentes = db_cnt.query(models.Homicidio).count()
+        st.session_state["contador_nro"] = total_existentes + 1
+        db_cnt.close()
+    except Exception:
+        st.session_state["contador_nro"] = 1
+
 if "form_key_suffix" not in st.session_state:
     st.session_state["form_key_suffix"] = 0
 
@@ -172,9 +226,21 @@ if not st.session_state["autenticado"]:
                 st.session_state["autenticado"] = True
                 st.session_state["usuario_actual"] = usuario_valido
                 st.session_state["rol_usuario"] = rol
+                registrar_auditoria(
+                    "LOGIN",
+                    f"Inicio de sesión exitoso (usuario ingresado: {user_in})",
+                    usuario_override=usuario_valido,
+                    rol_override=rol,
+                )
                 st.success(f"Acceso concedido como {rol.upper()}.")
                 st.rerun()
             else:
+                registrar_auditoria(
+                    "LOGIN_FALLIDO",
+                    f"Intento fallido de inicio de sesión con usuario: '{user_in}'",
+                    usuario_override=user_in or "DESCONOCIDO",
+                    rol_override="N/A",
+                )
                 st.error("❌ Usuario o contraseña incorrectos.")
     st.stop()
 
@@ -195,11 +261,14 @@ with st.sidebar:
             "📂 Carga Masiva (Excel/CSV)",
             "📊 Consultas y Estadísticas",
         ]
+        if "administrador" in str(st.session_state["rol_usuario"]).lower():
+            opciones_menu.append("🛡️ Auditoría y Trazabilidad")
 
     opcion_menu = st.radio("Seleccione un módulo:", opciones_menu)
     st.markdown("---")
 
     if st.button("🚪 Cerrar Sesión", use_container_width=True):
+        registrar_auditoria("LOGOUT", "Cierre de sesión voluntario")
         st.session_state["autenticado"] = False
         st.session_state["usuario_actual"] = None
         st.session_state["rol_usuario"] = None
@@ -630,7 +699,9 @@ if opcion_menu == "📋 Formulario de Registro":
 
     datos_victimas_lista = []
     for v in range(int(num_victimas or 1)):
-        titulo_victima = f"👤 Datos de la Víctima #{v+1}" + (" (Principal)" if v == 0 else "")
+        titulo_victima = f"👤 Datos de la Víctima #{v+1}" + (
+            " (Principal)" if v == 0 else ""
+        )
         with st.expander(titulo_victima, expanded=(v == 0)):
             cv1, cv2, cv3 = st.columns(3)
             with cv1:
@@ -1231,6 +1302,12 @@ if opcion_menu == "📋 Formulario de Registro":
                     db.close()
 
             if db_guardado_exitoso:
+                registrar_auditoria(
+                    "REGISTRO_CASO",
+                    f"Creó caso Nro. {nro_sistema} | Municipio: {municipio or 'S/D'} | Víctima: {v_principal['nombre']}",
+                    nunc_afectado=nc_limpia,
+                )
+
                 nuevo_registro = {
                     "Nro": nro_sistema,
                     "Extemporaneo": extemporaneo or "NO APLICA",
@@ -1429,6 +1506,11 @@ elif opcion_menu == "📂 Carga Masiva (Excel/CSV)":
                             db.close()
 
                     if db_guardado_exitoso:
+                        registrar_auditoria(
+                            "CARGA_MASIVA",
+                            f"Importó {registros_insertados} casos desde archivo: {archivo_subido.name}",
+                            nunc_afectado="MASIVO",
+                        )
                         st.session_state.pop("df_homicidios", None)
                         st.success(f"🎉 *REGISTRO EXITOSO:* Se han importado {registros_insertados} casos permanentemente a la Base de Datos.")
                         st.balloons()
@@ -1495,6 +1577,24 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
 
                 if btn_actualizar:
                     try:
+                        cambios = []
+                        if (caso_db.estado_caso or "") != nuevo_estado:
+                            cambios.append(f"Estado: '{caso_db.estado_caso}' -> '{nuevo_estado}'")
+                        if (caso_db.avance_investigacion or "") != nuevo_avance:
+                            cambios.append(f"Avance: '{caso_db.avance_investigacion}' -> '{nuevo_avance}'")
+                        if (caso_db.investigador_asignado or "") != nuevo_inv:
+                            cambios.append(f"Investigador: '{caso_db.investigador_asignado}' -> '{nuevo_inv}'")
+                        if (caso_db.fiscalia or "") != nueva_fiscalia:
+                            cambios.append(f"Fiscalía: '{caso_db.fiscalia}' -> '{nueva_fiscalia}'")
+                        if (caso_db.indiciado_nombre or "") != nuevo_indiciado:
+                            cambios.append("Modificó indiciado(s)")
+                        if (caso_db.actor_criminal or "") != nuevo_actor:
+                            cambios.append(f"Actor Criminal: '{caso_db.actor_criminal}' -> '{nuevo_actor}'")
+                        if (caso_db.sintesis_hechos or "") != nueva_sintesis:
+                            cambios.append("Modificó síntesis de hechos")
+                        if (caso_db.observacion or "") != nuevas_obs:
+                            cambios.append("Modificó observaciones")
+
                         if nueva_foto is not None:
                             ext = os.path.splitext(nueva_foto.name)[1]
                             nombre_foto = f"indiciado_{caso_db.nunc}_{uuid.uuid4().hex[:6]}{ext}"
@@ -1504,6 +1604,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                                 f.write(nueva_foto.getbuffer())
 
                             caso_db.ruta_foto_indiciado = ruta_guardado
+                            cambios.append("Actualizó fotografía")
 
                         caso_db.estado_caso = nuevo_estado
                         caso_db.avance_investigacion = nuevo_avance
@@ -1515,6 +1616,11 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                         caso_db.observacion = nuevas_obs
 
                         db.commit()
+                        registrar_auditoria(
+                            "EDICION_CASO",
+                            "; ".join(cambios) if cambios else "Guardó edición sin cambios detectados",
+                            nunc_afectado=caso_db.nunc,
+                        )
                         st.session_state.pop("df_homicidios", None)
                         st.success("✅ ¡Caso y fotografía actualizados exitosamente en la base de datos!")
                         st.balloons()
@@ -1530,7 +1636,6 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
     st.title("📊 Consultas y Estadísticas")
 
     try:
-        import sqlite3
         conn = sqlite3.connect("sigec_homicidios.db")
         df_casos = pd.read_sql("SELECT * FROM homicidios", con=conn)
         conn.close()
@@ -1542,7 +1647,6 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
     else:
         st.subheader("🔎 Motor de Búsqueda y Filtros por Todas las Variables")
 
-        # 1. Buscador global de texto en cualquier columna
         col_busq1, col_busq2 = st.columns([2, 1])
         with col_busq1:
             texto_busqueda = st.text_input(
@@ -1564,7 +1668,6 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
             else:
                 rango_fechas = None
 
-        # 2. Selector dinámico de cualquier variable de la base de datos
         todas_variables = [c for c in df_casos.columns if c not in ["ruta_foto_indiciado"]]
         variables_filtrar = st.multiselect(
             "🎛️ Seleccione las variables por las que desea filtrar:",
@@ -1575,13 +1678,16 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
 
         df_filtrado = df_casos.copy()
 
-        # Aplicar filtro de rango de fechas si aplica
-        if rango_fechas and isinstance(rango_fechas, tuple) and len(rango_fechas) == 2 and "fecha_hechos" in df_filtrado.columns:
+        if (
+            rango_fechas
+            and isinstance(rango_fechas, tuple)
+            and len(rango_fechas) == 2
+            and "fecha_hechos" in df_filtrado.columns
+        ):
             f_inicio, f_fin = rango_fechas
             serie_fechas = pd.to_datetime(df_filtrado["fecha_hechos"], errors="coerce").dt.date
             df_filtrado = df_filtrado[(serie_fechas >= f_inicio) & (serie_fechas <= f_fin)]
 
-        # Aplicar búsqueda global de texto en todas las columnas
         if texto_busqueda:
             patron = re.escape(texto_busqueda)
             mascara_texto = df_filtrado.astype(str).apply(
@@ -1589,13 +1695,16 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
             ).any(axis=1)
             df_filtrado = df_filtrado[mascara_texto]
 
-        # Renderizar filtros en cuadrícula de 3 columnas para cada variable elegida
         if variables_filtrar:
             cols_filtros = st.columns(3)
             for idx, col_nombre in enumerate(variables_filtrar):
                 with cols_filtros[idx % 3]:
                     valores_unicos = sorted(
-                        [v for v in df_filtrado[col_nombre].dropna().astype(str).unique().tolist() if v.strip() != ""]
+                        [
+                            v
+                            for v in df_filtrado[col_nombre].dropna().astype(str).unique().tolist()
+                            if v.strip() != ""
+                        ]
                     )
                     seleccionados = st.multiselect(
                         f"Filtrar `{col_nombre}`:",
@@ -1605,15 +1714,22 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
                     if seleccionados:
                         df_filtrado = df_filtrado[df_filtrado[col_nombre].astype(str).isin(seleccionados)]
 
-        # Indicadores resumen sobre los datos filtrados
         k1, k2, k3 = st.columns(3)
         with k1:
             st.metric("📋 Registros encontrados", len(df_filtrado))
         with k2:
-            total_vic = pd.to_numeric(df_filtrado["num_victimas"], errors="coerce").fillna(0).sum() if "num_victimas" in df_filtrado.columns else len(df_filtrado)
+            total_vic = (
+                pd.to_numeric(df_filtrado["num_victimas"], errors="coerce").fillna(0).sum()
+                if "num_victimas" in df_filtrado.columns
+                else len(df_filtrado)
+            )
             st.metric("🩸 Total Víctimas", int(total_vic))
         with k3:
-            esclarecidos = (df_filtrado["estado_caso"].astype(str).str.upper() == "ESCLARECIDO").sum() if "estado_caso" in df_filtrado.columns else 0
+            esclarecidos = (
+                (df_filtrado["estado_caso"].astype(str).str.upper() == "ESCLARECIDO").sum()
+                if "estado_caso" in df_filtrado.columns
+                else 0
+            )
             st.metric("✅ Casos Esclarecidos", int(esclarecidos))
 
         st.markdown("### 📄 Resultados de la Consulta")
@@ -1625,16 +1741,27 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
             data=csv_export,
             file_name="consulta_homicidios_filtrada.csv",
             mime="text/csv",
+            on_click=registrar_auditoria,
+            kwargs={
+                "accion": "DESCARGA_CSV",
+                "detalle": f"Descargó {len(df_filtrado)} registros | Búsqueda: '{texto_busqueda or 'Ninguna'}'",
+                "nunc_afectado": "EXPORTACION",
+            },
         )
 
         st.markdown("---")
         st.subheader("📊 Tabla Dinámica Interactiva (Todas las Variables)")
 
         cols_posibles = [
-            c for c in df_filtrado.columns
+            c
+            for c in df_filtrado.columns
             if c not in ["id", "sintesis_hechos", "observacion", "ruta_foto_indiciado", "coordenada_lat", "coordenada_lng"]
         ]
-        valores_posibles = [c for c in ["num_victimas", "num_casos", "id", "total_oc_obtenidas", "oc_pendientes", "capturados_flagrancia", "capturados_oc"] if c in df_filtrado.columns]
+        valores_posibles = [
+            c
+            for c in ["num_victimas", "num_casos", "id", "total_oc_obtenidas", "oc_pendientes", "capturados_flagrancia", "capturados_oc"]
+            if c in df_filtrado.columns
+        ]
 
         c1, c2, c3, c4 = st.columns(4)
         with c1:
@@ -1682,3 +1809,53 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
             st.dataframe(tabla_dinamica, use_container_width=True)
         else:
             st.info("Selecciona al menos una Fila y un Campo a calcular para generar la tabla dinámica.")
+
+# =============================================================================
+# MÓDULO DE AUDITORÍA Y TRAZABILIDAD (SOLO ADMINISTRADOR)
+# =============================================================================
+elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
+    st.title("🛡️ Bitácora de Auditoría y Trazabilidad del Sistema")
+    st.caption("Registro histórico de accesos, creaciones, modificaciones, cargas masivas y descargas.")
+
+    try:
+        conn = sqlite3.connect("sigec_homicidios.db")
+        df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", con=conn)
+        conn.close()
+    except Exception:
+        df_logs = pd.DataFrame()
+
+    if df_logs.empty:
+        st.info("Aún no hay eventos registrados en la bitácora.")
+    else:
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            usuarios_log = ["Todos"] + sorted(df_logs["usuario"].dropna().unique().tolist())
+            u_sel = st.selectbox("Filtrar por Usuario:", usuarios_log, key="log_user")
+        with c2:
+            acciones_log = ["Todas"] + sorted(df_logs["accion"].dropna().unique().tolist())
+            a_sel = st.selectbox("Filtrar por Acción:", acciones_log, key="log_accion")
+        with c3:
+            buscar_log = st.text_input("Buscar NUNC o detalle:", key="log_busq").strip()
+
+        if u_sel != "Todos":
+            df_logs = df_logs[df_logs["usuario"] == u_sel]
+        if a_sel != "Todas":
+            df_logs = df_logs[df_logs["accion"] == a_sel]
+        if buscar_log:
+            patron_log = re.escape(buscar_log)
+            df_logs = df_logs[
+                df_logs.astype(str)
+                .apply(lambda col: col.str.contains(patron_log, case=False, na=False))
+                .any(axis=1)
+            ]
+
+        st.metric("Total eventos registrados", len(df_logs))
+        st.dataframe(df_logs, use_container_width=True)
+
+        csv_logs = df_logs.to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "⬇️ Exportar Bitácora de Auditoría (CSV)",
+            data=csv_logs,
+            file_name="bitacora_auditoria_sigec.csv",
+            mime="text/csv",
+        )
