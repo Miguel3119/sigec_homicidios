@@ -11,25 +11,25 @@ def asegurar_usuarios_iniciales():
         {
             "nombre_completo": "IT. ORLANDO MIGUEL LUNA DELGADO",
             "correo": "orlando.luna",
-            "clave": os.getenv("CLAVE_ORLANDO", "CambiaEstaClave_Orlando2026!"),
+            "clave": os.getenv("CLAVE_ORLANDO", "3119"),
             "rol": "Administrador del Sistema",
         },
         {
             "nombre_completo": "IJ. OSCAR AUGUSTO ORTIZ CARVAJAL",
             "correo": "oscar.ortiz",
-            "clave": os.getenv("CLAVE_OSCAR", "CambiaEstaClave_Oscar2026!"),
+            "clave": os.getenv("CLAVE_OSCAR", "Consulta"),
             "rol": "lector",
         },
         {
             "nombre_completo": "IT. CARLOS EVELIO VILLADA VANEGAS",
             "correo": "carlos.villada",
-            "clave": os.getenv("CLAVE_CARLOS", "CambiaEstaClave_Carlos2026!"),
+            "clave": os.getenv("CLAVE_CARLOS", "Consulta"),
             "rol": "editor",
         },
         {
             "nombre_completo": "IJ. MAURICIO OTALORA MANRIQUE",
             "correo": "mauricio.otalora",
-            "clave": os.getenv("CLAVE_MAURICIO", "CambiaEstaClave_Mauricio2026!"),
+            "clave": os.getenv("CLAVE_MAURICIO", "Consulta"),
             "rol": "editor",
         },
     ]
