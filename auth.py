@@ -17,11 +17,27 @@ pw_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 # Funciones de utilidad para contraseñas
+import bcrypt
+
+
 def hash_password(password: str) -> str:
-    return pw_context.hash(password)
+    if not isinstance(password, str) or not password:
+        raise ValueError("La contraseña no puede estar vacía.")
+    password_bytes = password.encode("utf-8")[:72]
+    salt = bcrypt.gensalt()
+    return bcrypt.hashpw(password_bytes, salt).decode("utf-8")
+
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pw_context.verify(plain_password, hashed_password)
+    if not plain_password or not hashed_password:
+        return False
+    try:
+        if hashed_password.startswith(("$2a$", "$2b$", "$2y$")):
+            pwd_bytes = plain_password.encode("utf-8")[:72]
+            return bcrypt.checkpw(pwd_bytes, hashed_password.encode("utf-8"))
+        return pw_context.verify(plain_password, hashed_password)
+    except Exception:
+        return False
 
 # Crear token JWT de acceso
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
