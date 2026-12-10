@@ -10,25 +10,31 @@ def asegurar_usuarios_iniciales():
     usuarios_base = [
         {
             "nombre_completo": "IT. ORLANDO MIGUEL LUNA DELGADO",
-            "correo": "orlando.luna",
+            "correo": "orlando.luna1961@correo.policia.gov.co",
             "clave": os.getenv("CLAVE_ORLANDO", "3119"),
             "rol": "Administrador del Sistema",
         },
         {
             "nombre_completo": "IJ. OSCAR AUGUSTO ORTIZ CARVAJAL",
-            "correo": "oscar.ortiz",
+            "correo": "oscar.ortiz8062@correo.policia.gov.co",
             "clave": os.getenv("CLAVE_OSCAR", "Consulta"),
+            "rol": "lector",
+        },
+         {
+            "nombre_completo": "VISITANTE",
+            "correo": "visitante",
+                "clave": os.getenv("CLAVE_VISITANTE", "Consulta"),
             "rol": "lector",
         },
         {
             "nombre_completo": "IT. CARLOS EVELIO VILLADA VANEGAS",
-            "correo": "carlos.villada",
+            "correo": "evelio.villada@correo.policia.gov.co",
             "clave": os.getenv("CLAVE_CARLOS", "Consulta"),
             "rol": "editor",
         },
         {
             "nombre_completo": "IJ. MAURICIO OTALORA MANRIQUE",
-            "correo": "mauricio.otalora",
+            "correo": "mauricio.otalora@correo.policia.gov.co",
             "clave": os.getenv("CLAVE_MAURICIO", "Consulta"),
             "rol": "editor",
         },
