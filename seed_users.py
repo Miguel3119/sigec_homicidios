@@ -28,7 +28,7 @@ def asegurar_usuarios_iniciales():
         },
         {
             "nombre_completo": "IT. CARLOS EVELIO VILLADA VANEGAS",
-            "correo": "evelio.villada",
+            "correo": "carlos.villada",
             "clave": os.getenv("CLAVE_CARLOS", "Consulta"),
             "rol": "editor",
         },
