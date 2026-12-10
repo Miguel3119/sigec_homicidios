@@ -196,7 +196,7 @@ def autenticar_usuario(username_input, password_input):
                 rol_asignado = str(usuario_db.rol or "lector").strip()
 
                 # Reglas explícitas de roles por usuario
-                if identificador == "oscar.ortiz":
+                if identificador == "oscar.ortiz", "visitante":
                     rol_asignado = "lector"
                 elif identificador in {"carlos.villada", "mauricio.otalora"}:
                     rol_asignado = "editor"
@@ -227,7 +227,7 @@ if not st.session_state["autenticado"]:
     st.subheader("Ingrese sus credenciales de usuario")
     with st.form("form_login"):
         user_in = st.text_input(
-            "Usuario:", placeholder="Ej: oscar.ortiz / carlos.villada / orlando.luna"
+            "Usuario:", placeholder="Ej: oscar.ortiz / carlos.villada / orlando.luna / mauricio.otalota / visitante"
         ).strip()
         pass_in = st.text_input("Contraseña:", type="password").strip()
         btn_login = st.form_submit_button("Ingresar", type="primary")
