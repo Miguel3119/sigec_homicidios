@@ -1983,7 +1983,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                         value=caso_db.indiciado_nombre or "",
                     )
                     _ruta_actual = str(caso_db.ruta_foto_indiciado or "").strip()
-                        if _ruta_actual and _ruta_actual != "SIN FOTO":
+                    if _ruta_actual and _ruta_actual != "SIN FOTO":
                             _img_bytes = None
                         if os.path.exists(_ruta_actual):
                             with open(_ruta_actual, "rb") as _f:
