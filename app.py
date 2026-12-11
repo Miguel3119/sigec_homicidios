@@ -1982,7 +1982,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                         "Indiciado(s) Resumen",
                         value=caso_db.indiciado_nombre or "",
                     )
-                     _ruta_actual = str(caso_db.ruta_foto_indiciado or "").strip()
+                    _ruta_actual = str(caso_db.ruta_foto_indiciado or "").strip()
                       _img_bytes = None
                     if _ruta_actual and _ruta_actual.upper() not in ("SIN FOTO", "S/F", "NONE", "NULL"):
                         if os.path.exists(_ruta_actual):
