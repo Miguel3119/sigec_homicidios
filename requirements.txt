@@ -9,3 +9,4 @@ python-jose[cryptography]
 fastapi
 bcrypt>=4.1.0
 psycopg2-binary
+psycopg[binary]
