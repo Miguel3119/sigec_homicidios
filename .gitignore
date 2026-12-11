@@ -1,0 +1,14 @@
+# Bases de datos localesy respaldos
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+
+# Secretos y variables locales
+.env
+.streamlit/secrets.toml
+
+# Archivos subidos localmente / temporales
+static/fotos_indiciados/
+_ _pycache_ _/
+*.pyc
