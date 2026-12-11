@@ -2006,13 +2006,19 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                                              headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
                                              timeout=10,
                                         )
-                                     if _r.status_code == 200
-                                         _img_bytes = _r.content
-                                except Exception as _err:
-                                    st.caption(f"⚠️ No se pudo consultar la foto en Storage: {_err}")
-                                     
-                    if _img_bytes:
-                        st.image(_img_bytes, caption="Foto actual", width=150)
+                   if _r.status_code != 200:
+                        _r = requests.get(
+                            f"{_url_base}/storage/v1/object/{_bucket}/{_obj_path}",
+                            headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
+                            timeout=10,
+                        )
+                    if _r.status_code == 200:
+                        _img_bytes = _r.content
+                except Exception as _err:
+                    st.caption(f"⚠️ No se pudo consultar la foto en Storage: {_err}")
+
+    if _img_bytes:
+        st.image(_img_bytes, caption="Foto actual", width=150)                      
                                     
                     nueva_foto = st.file_uploader(
                         "Actualizar / Cambiar Fotografía (Opcional)",
