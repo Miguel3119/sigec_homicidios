@@ -1983,36 +1983,36 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                         value=caso_db.indiciado_nombre or "",
                     )
                 _ruta_actual = str(caso_db.ruta_foto_indiciado or "").strip()
-                _img_bytes = None
-                if _ruta_actual and _ruta_actual.upper() not in ("SIN FOTO", "S/F", "NONE", "NULL"):
-                if os.path.exists(_ruta_actual):
-                with open(_ruta_actual, "rb") as _f:
+    _img_bytes = None
+    if _ruta_actual and _ruta_actual.upper() not in ("SIN FOTO", "S/F", "NONE", "NULL"):
+        if os.path.exists(_ruta_actual):
+            with open(_ruta_actual, "rb") as _f:
                 _img_bytes = _f.read()
-                else:
-                _url_base = str(st.secrets.get("SUPABASE_URL", os.getenv("SUPABASE_URL", ""))).strip().strip('"').strip("'").rstrip("/")
-                _api_key = str(st.secrets.get("SUPABASE_KEY", os.getenv("SUPABASE_KEY", ""))).strip().strip('"').strip("'")
-                _bucket = str(st.secrets.get("SUPABASE_BUCKET", os.getenv("SUPABASE_BUCKET", "fotos-homicidios"))).strip().strip('"').strip("'")
-                _obj_path = _ruta_actual[len(_bucket) + 1:] if _ruta_actual.startswith(f"{_bucket}/") else _ruta_actual
-                if _url_base.startswith("http") and _api_key and _obj_path:
+        else:
+            _url_base = str(st.secrets.get("SUPABASE_URL", os.getenv("SUPABASE_URL", ""))).strip().strip('"').strip("'").rstrip("/")
+            _api_key = str(st.secrets.get("SUPABASE_KEY", os.getenv("SUPABASE_KEY", ""))).strip().strip('"').strip("'")
+            _bucket = str(st.secrets.get("SUPABASE_BUCKET", os.getenv("SUPABASE_BUCKET", "fotos-homicidios"))).strip().strip('"').strip("'")
+            _obj_path = _ruta_actual[len(_bucket) + 1:] if _ruta_actual.startswith(f"{_bucket}/") else _ruta_actual
+            if _url_base.startswith("http") and _api_key and _obj_path:
                 try:
-                _r = requests.get(
-                    f"{_url_base}/storage/v1/object/authenticated/{_bucket}/{_obj_path}",
-                    headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
-                    timeout=10,
-                )
-                if _r.status_code != 200:
                     _r = requests.get(
-                        f"{_url_base}/storage/v1/object/{_bucket}/{_obj_path}",
+                        f"{_url_base}/storage/v1/object/authenticated/{_bucket}/{_obj_path}",
                         headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
                         timeout=10,
                     )
-                if _r.status_code == 200:
-                    _img_bytes = _r.content
+                    if _r.status_code != 200:
+                        _r = requests.get(
+                            f"{_url_base}/storage/v1/object/{_bucket}/{_obj_path}",
+                            headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
+                            timeout=10,
+                        )
+                    if _r.status_code == 200:
+                        _img_bytes = _r.content
                 except Exception as _err:
-                st.caption(f"⚠️ No se pudo consultar la foto en Storage: {_err}")
-                
-                if _img_bytes:
-                st.image(_img_bytes, caption="Foto actual", width=150)                                       
+                    st.caption(f"⚠️ No se pudo consultar la foto en Storage: {_err}")
+
+    if _img_bytes:
+        st.image(_img_bytes, caption="Foto actual", width=150)                                       
                                     
                     nueva_foto = st.file_uploader(
                         "Actualizar / Cambiar Fotografía (Opcional)",
