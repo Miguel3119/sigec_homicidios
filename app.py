@@ -2007,7 +2007,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                                     )
                                 if _r.status_code == 200:
                                     _img_bytes = _r.content
-                            if _img_bytes:
+                    if _img_bytes:
                                 st.image(_img_bytes, caption="Foto actual", width=150)
                     
                     nueva_foto = st.file_uploader(
