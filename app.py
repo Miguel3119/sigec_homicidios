@@ -2237,10 +2237,10 @@ elif opcion_menu == "📊 Consultas y Estadísticas":
     st.title("📊 Consultas y Estadísticas")
 
     try:
-        conn = sqlite3.connect("sigec_homicidios.db")
-        df_casos = pd.read_sql("SELECT * FROM homicidios", con=conn)
-        conn.close()
-    except Exception:
+        with engine.connect() as conn:
+            df_casos = pd.read_sql("SELECT * FROM homicidios", con=conn)
+    except Exception as e:
+        st.error(f"Error al consultar registros: {e}")
         df_casos = pd.DataFrame()
 
     if df_casos.empty:
