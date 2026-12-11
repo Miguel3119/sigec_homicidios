@@ -7,6 +7,7 @@ from datetime import datetime as dt, timedelta, timezone
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+import requests
 
 # Importaciones de tu arquitectura
 from database import SessionLocal, engine
@@ -1062,11 +1063,23 @@ if opcion_menu == "📋 Formulario de Registro":
 
             ruta_foto = "SIN FOTO"
             if foto_ind is not None:
-                ext = foto_ind.name.split(".")[-1]
-                nombre_foto = f"indiciado_{nro_sistema}_{i+1}_{uuid.uuid4().hex[:6]}.{ext}"
-                ruta_foto = os.path.join(CARPETA_FOTOS, nombre_foto)
-                with open(ruta_foto, "wb") as f:
-                    f.write(foto_ind.getbuffer())
+                ext = os.path.splitext(foto_ind.name)[1].lower() or ".jpg"
+                nombre_foto = f"indiciado_{nro_sistema}_{i+1}_{uuid.uuid4().hex[:8]}{ext}"
+                mime = foto_ind.type or "image/jpeg"
+                url_base = st.secrets.get("SUPABASE_URL", os.getenv("SUPABASE_URL", "")).rstrip("/")
+                api_key = st.secrets.get("SUPABASE_KEY", os.getenv("SUPABASE_KEY", ""))
+                bucket = st.secrets.get("SUPABASE_BUCKET", os.getenv("SUPABASE_BUCKET", "fotos-homicidios"))
+                endpoint = f"{url_base}/storage/v1/object/{bucket}/{nombre_foto}"
+                headers = {
+                    "Authorization": f"Bearer {api_key}",
+                    "apikey": api_key,
+                    "Content-Type": mime,
+                    "x-upsert": "true",
+                }
+                resp = requests.post(endpoint, headers=headers, data=foto_ind.getvalue(), timeout=20)
+                if resp.status_code not in (200, 201):
+                    raise RuntimeError(f"Error al subir foto ({resp.status_code}): {resp.text}")
+                ruta_foto = f"{bucket}/{nombre_foto}"
 
             foto_rutas_lista.append(ruta_foto)
 
