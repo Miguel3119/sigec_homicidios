@@ -1996,6 +1996,10 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                                                            
                 if caso_db.ruta_foto_indiciado and str(caso_db.ruta_foto_indiciado).strip() not in ("","SIN FOTO"):
                     st.caption(f"Foto registrada: {caso_db.ruta_foto_indiciado}")
+                    nueva_foto=st.file_uploader(
+                        "Actualizar/Cambiar Fotografía (Opcional)",
+                        type=["jpg","jpeg","png"],
+                    )
                         
                 n_sintesis = st.text_area(
                     "Síntesis de los Hechos",
