@@ -1993,19 +1993,10 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                         _api_key = str(st.secrets.get("SUPABASE_KEY", os.getenv("SUPABASE_KEY", ""))).strip().strip('"').strip("'")
                         _bucket = str(st.secrets.get("SUPABASE_BUCKET", os.getenv("SUPABASE_BUCKET", "fotos-homicidios"))).strip().strip('"').strip("'")
                         _obj_path = _ruta_actual[len(_bucket) + 1:] if _ruta_actual.startswith(f"{_bucket}/") else _ruta_actual
-                    if _url_base.startswith("http") and _api_key and _obj_path:
-                        try:
-                            _r = requests.get(
-                                f"{_url_base}/storage/v1/object/authenticated/{_bucket}/{_obj_path}",
-                                headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
-                                timeout=10,
-                
+                                                           
                 if caso_db.ruta_foto_indiciado and str(caso_db.ruta_foto_indiciado).strip() not in ("","SIN FOTO"):
                     st.caption(f"Foto registrada: {caso_db.ruta_foto_indiciado}")
-                        "Actualizar / Cambiar Fotografía (Opcional)",
-                        type=["jpg", "jpeg", "png"],
-                    )
-
+                        
                 n_sintesis = st.text_area(
                     "Síntesis de los Hechos",
                     value=caso_db.sintesis_hechos or "",
