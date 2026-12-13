@@ -2000,7 +2000,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                                 headers={"Authorization": f"Bearer {_api_key}", "apikey": _api_key},
                                 timeout=10,
                 
-                if caso_db.ruta_foto_indiciado and str(caso_db-ruta_foto_indiciado).strip() not in (""."SIN FOTO"):
+                if caso_db.ruta_foto_indiciado and str(caso_db.ruta_foto_indiciado).strip() not in ("","SIN FOTO"):
                     st.caption(f"Foto registrada: {caso_db.ruta_foto_indiciado}")
                         "Actualizar / Cambiar Fotografía (Opcional)",
                         type=["jpg", "jpeg", "png"],
