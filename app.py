@@ -1634,7 +1634,7 @@ elif opcion_menu == "📂 Carga Masiva (Excel/CSV)":
 # =================================================================
 # MÓDULO: EDITAR / MODIFICAR CASO (TODAS LAS CASILLAS HABILITADAS)
 # =================================================================
-elif opcion_menu == "✏️ Editar / Modificar Caso":
+elif  "✏️ Editar / Modificar Caso" in str(opcion_menu):
     if es_lector:
         st.error("⛔ Su rol de consulta no permite modificar casos.")
         st.stop()
