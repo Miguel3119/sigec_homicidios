@@ -2213,7 +2213,7 @@ elif  opcion_menu == "Editar / Modificar Caso":
                             n_num_casos = caso_db.num_casos
                             n_num_vic = caso_db.num_victimas
                             n_fecha = caso_db.fecha_hechos
-                            n_hora = caso_db.hora_hechos
+                            n_hora = getattr(caso_db, "hora", n_hora)
                             n_dist = caso_db.distrito
                             n_muni = caso_db.municipio
                             n_vereda = caso_db.vereda
