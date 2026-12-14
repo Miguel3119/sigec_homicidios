@@ -1641,7 +1641,27 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
 
     db = SessionLocal()
     casos = db.query(models.Homicidio).all()
-
+    es_investigador_emp = st.session_state.get("rol_usuario") == "investigador_emp"
+    if es_investigador_emp:
+        muni_permitidos = {
+            m.strip().upper()
+            for m in st.session_state.get("municipios_jurisdiccion", [])
+        }
+        casos = [
+            c for c in casos
+            if (getattr(c, "municipio", "") or "").strip().upper() in muni_permitidos
+        ]
+        filtro_nunc = st.text_input(
+            "Buscar por Noticia Criminal (NUNC):",
+            placeholder="Escriba el NUNC o parte del número...",
+            key="filtro_nunc_emp",
+        ).strip().lower()
+        if filtro_nunc:
+            casos = [
+                c for c in casos
+                if filtro_nunc in str(getattr(c, "nunc", "") or "").lower()
+            ]
+            
     if not casos:
         st.info("No hay registros guardados en la base de datos para editar.")
         db.close()
