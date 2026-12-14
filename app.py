@@ -2006,6 +2006,11 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                     value=caso_db.sintesis_hechos or "",
                     height=90,
                 )
+                nueva_foto = st.file_uploader(
+                    "Actualizar/Cambiar Fotografía (Opcional)",
+                    type=["jpg","jpeg","png"],
+                    key=f"editar_foto_{caso_db.ide}",
+                )
 
                 st.markdown("---")
                 st.subheader("5. Resultados Operativos, Evidencias y GEPOL")
