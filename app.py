@@ -35,7 +35,7 @@ def registrar_auditoria(
 ):
     ahora_col = dt.now(ZONA_COLOMBIA).strftime("%Y-%m-%d %H:%M:%S")
     usuario_log = usuario_override or st.session_state.get("usuario_actual") or "ANONIMO"
-    rol_log = rol_override or st.session _state.get("rol_usuario") or "SIN_ROL"
+    rol_log = rol_override or st.session_state.get("rol_usuario") or "SIN_ROL"
     detalle_completo = f"{detalle} | NUNC: {nunc_afectado}" if nunc_afecatado else str(detalle)
 
     conn = sqlite3.connect("sigec_homicidios.db")
