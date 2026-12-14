@@ -2220,6 +2220,8 @@ elif  opcion_menu == "Editar / Modificar Caso":
                             n_barrio = caso_db.barrio
                             n_zona = caso_db.zona
 
+                        if no es_investigador_emp:
+
                         caso_db.extemporaneo = n_ext
                         caso_db.num_casos = int(n_num_casos)
                         caso_db.num_victimas = int(n_num_vic)
@@ -2238,11 +2240,11 @@ elif  opcion_menu == "Editar / Modificar Caso":
                         caso_db.semana = str(n_semana)
                         caso_db.turno_vigilancia = n_turno
                         caso_db.dia = n_dia
-
+                        
                         caso_db.modalidad = n_mod
                         caso_db.causa = n_cau
                         caso_db.arma_utilizada = n_arma
-
+                        
                         caso_db.victima_nombre = n_vic_nom
                         caso_db.sexo = n_sexo
                         caso_db.actor_criminal = n_actor
@@ -2255,7 +2257,7 @@ elif  opcion_menu == "Editar / Modificar Caso":
                         caso_db.ocupacion = n_ocup
                         caso_db.anotaciones_spoa = n_spoa
                         caso_db.grupo_pertenecia = n_grp
-
+                        
                         caso_db.nunc = (n_nunc or "").strip()
                         caso_db.fiscalia = n_fiscalia
                         caso_db.investigador_asignado = n_inv
