@@ -2222,52 +2222,52 @@ elif  opcion_menu == "Editar / Modificar Caso":
 
                         if not es_investigador_emp:
 
-                        caso_db.extemporaneo = n_ext
-                        caso_db.num_casos = int(n_num_casos)
-                        caso_db.num_victimas = int(n_num_vic)
-                        caso_db.fecha_hechos = str(n_fecha) if n_fecha else None
-                        caso_db.mes = n_mes
-                        caso_db.hora = str(n_hora) if n_hora else None
-                        caso_db.distrito = n_dist
-                        caso_db.municipio = n_muni
-                        caso_db.vereda = n_vereda
-                        caso_db.barrio = n_barrio
-                        caso_db.zona = n_zona
-                        caso_db.tipo_lugar = n_lugar
-                        caso_db.coordenada_lat = float(n_lat)
-                        caso_db.coordenada_lng = float(n_lng)
-                        caso_db.consecutivo_siedco = str(n_siedco)
-                        caso_db.semana = str(n_semana)
-                        caso_db.turno_vigilancia = n_turno
-                        caso_db.dia = n_dia
-                        
-                        caso_db.modalidad = n_mod
-                        caso_db.causa = n_cau
-                        caso_db.arma_utilizada = n_arma
-                        
-                        caso_db.victima_nombre = n_vic_nom
-                        caso_db.sexo = n_sexo
-                        caso_db.actor_criminal = n_actor
-                        caso_db.connotacion_victima = n_con
-                        caso_db.tipo_doc_victima = n_tdoc
-                        caso_db.num_doc_victima = str(n_ndoc)
-                        caso_db.pais_origen = n_pais
-                        caso_db.edad_victima = int(n_edad)
-                        caso_db.alias_victima = n_alias_v
-                        caso_db.ocupacion = n_ocup
-                        caso_db.anotaciones_spoa = n_spoa
-                        caso_db.grupo_pertenecia = n_grp
-                        
-                        caso_db.nunc = (n_nunc or "").strip()
-                        caso_db.fiscalia = n_fiscalia
-                        caso_db.investigador_asignado = n_inv
-                        caso_db.estado_caso = n_estado
-                        caso_db.avance_investigacion = n_avance
-                        caso_db.policia_judicial = n_pj
-                        caso_db.organismo_captura = n_org
-                        caso_db.medida_aseguramiento = n_med
-                        caso_db.indiciado_nombre = n_ind
-                        caso_db.sintesis_hechos = n_sintesis
+                            caso_db.extemporaneo = n_ext
+                            caso_db.num_casos = int(n_num_casos)
+                            caso_db.num_victimas = int(n_num_vic)
+                            caso_db.fecha_hechos = str(n_fecha) if n_fecha else None
+                            caso_db.mes = n_mes
+                            caso_db.hora = str(n_hora) if n_hora else None
+                            caso_db.distrito = n_dist
+                            caso_db.municipio = n_muni
+                            caso_db.vereda = n_vereda
+                            caso_db.barrio = n_barrio
+                            caso_db.zona = n_zona
+                            caso_db.tipo_lugar = n_lugar
+                            caso_db.coordenada_lat = float(n_lat)
+                            caso_db.coordenada_lng = float(n_lng)
+                            caso_db.consecutivo_siedco = str(n_siedco)
+                            caso_db.semana = str(n_semana)
+                            caso_db.turno_vigilancia = n_turno
+                            caso_db.dia = n_dia
+                            
+                            caso_db.modalidad = n_mod
+                            caso_db.causa = n_cau
+                            caso_db.arma_utilizada = n_arma
+                            
+                            caso_db.victima_nombre = n_vic_nom
+                            caso_db.sexo = n_sexo
+                            caso_db.actor_criminal = n_actor
+                            caso_db.connotacion_victima = n_con
+                            caso_db.tipo_doc_victima = n_tdoc
+                            caso_db.num_doc_victima = str(n_ndoc)
+                            caso_db.pais_origen = n_pais
+                            caso_db.edad_victima = int(n_edad)
+                            caso_db.alias_victima = n_alias_v
+                            caso_db.ocupacion = n_ocup
+                            caso_db.anotaciones_spoa = n_spoa
+                            caso_db.grupo_pertenecia = n_grp
+                            
+                            caso_db.nunc = (n_nunc or "").strip()
+                            caso_db.fiscalia = n_fiscalia
+                            caso_db.investigador_asignado = n_inv
+                            caso_db.estado_caso = n_estado
+                            caso_db.avance_investigacion = n_avance
+                            caso_db.policia_judicial = n_pj
+                            caso_db.organismo_captura = n_org
+                            caso_db.medida_aseguramiento = n_med
+                            caso_db.indiciado_nombre = n_ind
+                            caso_db.sintesis_hechos = n_sintesis
 
                         caso_db.total_oc_obtenidas = int(n_tot_oc)
                         caso_db.oc_pendientes = int(n_oc_pend)
