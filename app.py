@@ -2506,24 +2506,22 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
         "Registro histórico de accesos, creaciones, modificaciones, cargas masivas y descargas."
     )
 
-        conn = sqlite3.connect("sigec_homicidios.db")
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS auditoria_logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                fecha_hora TEXT,
-                usuario TEXT,
-                rol TEXT,
-                accion TEXT
-                modulo TEXT,
-                detalle TEXT
-            )
-        """)
-        conn.commit()
-        df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", 
-        conn.close()
+    conn = sqlite3.connect("sigec_homicidios.db")
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS auditoria_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fecha_hora TEXT,
+            usuario TEXT,
+            rol TEXT,
+            accion TEXT
+            modulo TEXT,
+            detalle TEXT
+        )
+    """)
+    conn.commit()
+    df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", 
+    conn.close()
    
-        df_logs = pd.DataFrame()
-
     if df_logs.empty:
         st.info("Aún no hay eventos registrados en la bitácora.")
     else:
