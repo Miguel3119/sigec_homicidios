@@ -2519,7 +2519,7 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
         )
     """)
     conn.commit()
-    df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", 
+    df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", con=conn)
     conn.close()
    
     if df_logs.empty:
