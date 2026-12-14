@@ -52,10 +52,10 @@ def registrar_auditoria(
         )
         """
     )
-        try:
-            conn.execute("ALTER TABLE auditoria_logs ADD COLUMN modulo TEXT")
-        except sqlite3.OperationalError:
-            pass
+    try:
+        conn.execute("ALTER TABLE auditoria_logs ADD COLUMN modulo TEXT")
+    except sqlite3.OperationalError:
+        pass
     
     conn.execute(
         """
