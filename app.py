@@ -2009,7 +2009,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                 nueva_foto = st.file_uploader(
                     "Actualizar/Cambiar Fotografía (Opcional)",
                     type=["jpg","jpeg","png"],
-                    key=f"editar_foto_{caso_db.ide}",
+                    key=f"editar_foto_{caso_db.id}",
                 )
 
                 st.markdown("---")
