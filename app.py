@@ -2519,7 +2519,7 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
                 detalle TEXT
             )
         """)
-        conn.comit()
+        conn.commit()
         df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", 
         conn.close()
     except Exception as e:
