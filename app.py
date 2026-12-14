@@ -210,6 +210,8 @@ def autenticar_usuario(username_input, password_input):
                     rol_asignado = "editor"
                 elif identificador == "orlando.luna":
                     rol_asignado = "Administrador del Sistema"
+                elif identificador == "ubic.pitalito":
+                    rol_asignado = "investigador_emp"
 
                 nombre_base = (usuario_db.nombre_completo or usuario_db.correo).strip()
                 correo_funcionario = (usuario_db.correo or "").strip()
@@ -296,6 +298,17 @@ with st.sidebar:
         st.session_state["usuario_actual"] = None
         st.session_state["rol_usuario"] = None
         st.rerun()
+
+JURISDICCION_POR_USUARIO = {
+    "ubic.pitalito": [
+        "ISNOS",
+        "OPORAPA",
+        "PALESTINA",
+        "PITALITO",
+        "SAN AGUSTIN",
+        "SALADOBLANCO",
+    ]
+}
 
 # ==========================================
 # ESTRUCTURAS DE DATOS Y LISTAS DEPENDIENTES
