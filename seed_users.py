@@ -38,6 +38,12 @@ def asegurar_usuarios_iniciales():
             "clave": os.getenv("CLAVE_MAURICIO", "Consulta"),
             "rol": "editor",
         },
+        {
+            "nombre_completo": "UBIC PITALITO",
+            "correo": "ubic.pitalito",
+            "clave": os.getenv("CLAVE_UBIC_PITALITO", "Consulta"),
+            "rol": "investigador_emp",
+        },
     ]
 
     db = SessionLocal()
