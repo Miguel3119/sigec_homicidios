@@ -62,6 +62,7 @@ def registrar_auditoria(
         if "db" in locals():
             db.rollback()
         print(f"Error guardando auditoría: {e}")
+        st.warning(f"Error guardando auditoria:{e}")
     finally:
         if "db" in locals():
             db.close()
