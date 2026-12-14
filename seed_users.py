@@ -64,7 +64,7 @@ def asegurar_usuarios_iniciales():
                 )
                 db.add(nuevo_usuario)
             else:
-                existente.password_hash_password(item["clave"])
+                existente.hashed_password = hash_password(item["clave"])
                 existente.rol = item["rol"]
         db.commit()
     finally:
