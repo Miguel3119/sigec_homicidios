@@ -2220,7 +2220,7 @@ elif  opcion_menu == "Editar / Modificar Caso":
                             n_barrio = caso_db.barrio
                             n_zona = caso_db.zona
 
-                        if no es_investigador_emp:
+                        if not es_investigador_emp:
 
                         caso_db.extemporaneo = n_ext
                         caso_db.num_casos = int(n_num_casos)
