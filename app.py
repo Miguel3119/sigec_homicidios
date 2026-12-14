@@ -2512,7 +2512,8 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
             "SELECT * FROM auditoria_logs ORDER BY id DESC", con=conn
         )
         conn.close()
-    except Exception:
+    except Exception as e:
+        st.error(f"Error leyendo auditoría: {e}")
         df_logs = pd.DataFrame()
 
     if df_logs.empty:
