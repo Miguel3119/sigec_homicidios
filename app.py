@@ -2056,7 +2056,8 @@ elif  opcion_menu == "Editar / Modificar Caso":
                     type=["jpg","jpeg","png"],
                     key=f"editar_foto_{caso_db.id}",
                 )
-
+                if es_investigador_emp:
+                    st.info("Modo investigador EMP: solo puede consultar y editar la Seccion 5 (Resultados Operativos, Evidencias y GEPOL).")
                 st.markdown("---")
                 st.subheader("5. Resultados Operativos, Evidencias y GEPOL")
                 e1, e2 = st.columns(2)
@@ -2206,6 +2207,18 @@ elif  opcion_menu == "Editar / Modificar Caso":
                                 f.write(nueva_foto.getbuffer())
                             caso_db.ruta_foto_indiciado = ruta_guardado
                             cambios.append("Actualizó fotografía")
+
+                        if es_investigador_emp:
+                        n_ext = caso_db.extemporaneo
+                        n_num_casos = caso_db.num_casos
+                        n_num_vic = caso_db.num_victimas
+                        n_fecha = caso_db.fecha_hechos
+                        n_hora = caso_db.hora_hechos
+                        n_dist = caso_db.distrito
+                        n_muni = caso_db.municipio
+                        n_vereda = caso_db.vereda
+                        n_barrio = caso_db.barrio
+                        n_zona = caso_db.zona
 
                         caso_db.extemporaneo = n_ext
                         caso_db.num_casos = int(n_num_casos)
