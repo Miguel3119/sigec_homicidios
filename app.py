@@ -1996,9 +1996,7 @@ elif opcion_menu == "✏️ Editar / Modificar Caso":
                                                            
                 if caso_db.ruta_foto_indiciado and str(caso_db.ruta_foto_indiciado).strip() not in ("","SIN FOTO"):
                     st.caption(f"Foto registrada: {caso_db.ruta_foto_indiciado}")
-                  
-                    )
-                        
+                                    
                 n_sintesis = st.text_area(
                     "Síntesis de los Hechos",
                     value=caso_db.sintesis_hechos or "",
