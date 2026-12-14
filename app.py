@@ -52,7 +52,7 @@ def registrar_auditoria(
         )
         """
     )
-    CONN.execute(
+    conn.execute(
         """
         INSERT INTO auditoria_logs (fecha_hora, usuario, rol, accion, modulo, detalle)
         VALUES (?, ?, ?, ?, ?, ?)
