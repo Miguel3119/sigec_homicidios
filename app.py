@@ -247,6 +247,9 @@ if not st.session_state["autenticado"]:
                 st.session_state["autenticado"] = True
                 st.session_state["usuario_actual"] = usuario_valido
                 st.session_state["rol_usuario"] = rol
+                st.session_state["municipios_jurisdiccion"] = JURISDICCION_POR_USUARIO.get(
+                    user_in.strip().lower(),[]
+                )
                 registrar_auditoria(
                     "LOGIN",
                     f"Inicio de sesión exitoso (usuario ingresado: {user_in})",
@@ -277,7 +280,10 @@ with st.sidebar:
     st.write(f"👤 Usuario: {st.session_state['usuario_actual']}")
     st.write(f"🔑 Rol: {st.session_state['rol_usuario'].upper()}")
 
-    if es_lector:
+    rol_actual = st.session_state.get("rol_usuario")
+    if rol_actual == "investigador_emp":
+        opciones_menu = ["✏️Editar / Modificar Caso"]
+    elif es_lector:
         opciones_menu = ["📊 Consultas y Estadísticas"]
     else:
         opciones_menu = [
@@ -297,6 +303,7 @@ with st.sidebar:
         st.session_state["autenticado"] = False
         st.session_state["usuario_actual"] = None
         st.session_state["rol_usuario"] = None
+        st.session_state["municipios_juridiccion"] = []
         st.rerun()
 
 JURISDICCION_POR_USUARIO = {
