@@ -2508,9 +2508,19 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
 
     try:
         conn = sqlite3.connect("sigec_homicidios.db")
-        df_logs = pd.read_sql(
-            "SELECT * FROM auditoria_logs ORDER BY id DESC", con=conn
-        )
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS auditoria_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                fecha_hora TEXT,
+                usuario TEXT,
+                rol TEXT,
+                accion TEXT
+                modulo TEXT,
+                detalle TEXT
+            )
+        """)
+        conn.comit()
+        df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", 
         conn.close()
     except Exception as e:
         st.error(f"Error leyendo auditoría: {e}")
