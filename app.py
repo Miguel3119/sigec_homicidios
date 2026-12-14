@@ -232,6 +232,17 @@ def autenticar_usuario(username_input, password_input):
 # ==========================================
 # 0. CONTROL DE ACCESO (LOGIN)
 # ==========================================
+
+JURISDICCION_POR_USUARIO = {
+    "ubic.pitalito": [
+        "ISNOS",
+        "OPORAPA",
+        "PALESTINA",
+        "PITALITO",
+        "SAN AGUSTIN",
+        "SALADOBLANCO",
+    ]
+}
 if not st.session_state["autenticado"]:
     st.title("🔒 Control de Acceso: SIGEC-H")
     st.subheader("Ingrese sus credenciales de usuario")
@@ -306,16 +317,7 @@ with st.sidebar:
         st.session_state["municipios_juridiccion"] = []
         st.rerun()
 
-JURISDICCION_POR_USUARIO = {
-    "ubic.pitalito": [
-        "ISNOS",
-        "OPORAPA",
-        "PALESTINA",
-        "PITALITO",
-        "SAN AGUSTIN",
-        "SALADOBLANCO",
-    ]
-}
+
 
 # ==========================================
 # ESTRUCTURAS DE DATOS Y LISTAS DEPENDIENTES
