@@ -293,7 +293,7 @@ with st.sidebar:
 
     rol_actual = st.session_state.get("rol_usuario")
     if rol_actual == "investigador_emp":
-        opciones_menu = ["✏️Editar / Modificar Caso"]
+        opciones_menu = ["Editar / Modificar Caso"]
     elif es_lector:
         opciones_menu = ["📊 Consultas y Estadísticas"]
     else:
@@ -1634,7 +1634,7 @@ elif opcion_menu == "📂 Carga Masiva (Excel/CSV)":
 # =================================================================
 # MÓDULO: EDITAR / MODIFICAR CASO (TODAS LAS CASILLAS HABILITADAS)
 # =================================================================
-elif  "✏️ Editar / Modificar Caso" in str(opcion_menu):
+elif  opcion_menu == "Editar / Modificar Caso":
     if es_lector:
         st.error("⛔ Su rol de consulta no permite modificar casos.")
         st.stop()
