@@ -2506,7 +2506,6 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
         "Registro histórico de accesos, creaciones, modificaciones, cargas masivas y descargas."
     )
 
-    try:
         conn = sqlite3.connect("sigec_homicidios.db")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS auditoria_logs (
@@ -2522,8 +2521,7 @@ elif opcion_menu == "🛡️ Auditoría y Trazabilidad":
         conn.commit()
         df_logs = pd.read_sql("SELECT * FROM auditoria_logs ORDER BY id DESC", 
         conn.close()
-    except Exception as e:
-        st.error(f"Error leyendo auditoría: {e}")
+   
         df_logs = pd.DataFrame()
 
     if df_logs.empty:
