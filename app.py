@@ -2209,16 +2209,16 @@ elif  opcion_menu == "Editar / Modificar Caso":
                             cambios.append("Actualizó fotografía")
 
                         if es_investigador_emp:
-                        n_ext = caso_db.extemporaneo
-                        n_num_casos = caso_db.num_casos
-                        n_num_vic = caso_db.num_victimas
-                        n_fecha = caso_db.fecha_hechos
-                        n_hora = caso_db.hora_hechos
-                        n_dist = caso_db.distrito
-                        n_muni = caso_db.municipio
-                        n_vereda = caso_db.vereda
-                        n_barrio = caso_db.barrio
-                        n_zona = caso_db.zona
+                            n_ext = caso_db.extemporaneo
+                            n_num_casos = caso_db.num_casos
+                            n_num_vic = caso_db.num_victimas
+                            n_fecha = caso_db.fecha_hechos
+                            n_hora = caso_db.hora_hechos
+                            n_dist = caso_db.distrito
+                            n_muni = caso_db.municipio
+                            n_vereda = caso_db.vereda
+                            n_barrio = caso_db.barrio
+                            n_zona = caso_db.zona
 
                         caso_db.extemporaneo = n_ext
                         caso_db.num_casos = int(n_num_casos)
