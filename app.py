@@ -48,7 +48,7 @@ def registrar_auditoria(
             rol TEXT,
             accion TEXT,
             modulo TEXT,
-            detalle TEXT,
+            detalle TEXT
         )
         """
     )
