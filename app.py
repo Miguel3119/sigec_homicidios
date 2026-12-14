@@ -33,41 +33,42 @@ def registrar_auditoria(
     usuario_override: str = None,
     rol_override: str = None,
 ):
-    """Registra trazabilidad de ingresos, registros, ediciones, cargas masivas y descargas."""
-    try:
-        db = SessionLocal()
-        ahora_col = dt.now(ZONA_COLOMBIA).strftime("%Y-%m-%d %H:%M:%S")
-        usuario_log = (
-            usuario_override
-            or st.session_state.get("usuario_actual")
-            or "ANONIMO"
-        )
-        rol_log = (
-            rol_override
-            or st.session_state.get("rol_usuario")
-            or "SIN_ROL"
-        )
+    ahora_col = dt.now(ZONA_COLOMBIA).strftime("%Y-%m-%d %H:%M:%S")
+    usuario_log = usuario_override or st.session_state.get("usuario_actual") or "ANONIMO"
+    rol_log = rol_override or st.session _state.get("rol_usuario") or SIN_ROL"
+    detalle_completo = f"{detalle} | NUNC: {nunc_afectado}" if nunc_afecatado else str(detalle)
 
-        nuevo_log = models.AuditoriaLog(
-            fecha_hora=ahora_col,
-            usuario=str(usuario_log),
-            rol=str(rol_log),
-            accion=accion,
-            nunc_afectado=str(nunc_afectado or "N/A"),
-            detalle=str(detalle),
+    conn = sqlite3.connect("sigec_homicidios.db")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS auditoria_logs (
+            id INTEGER PRIMARY KEY  AUTOINCREMENT,
+            fecha_hora TEXT,
+            usuario TEXT,
+            rol TEXT,
+            accion TEXT,
+            modulo TEXT,
+            detalle TEXT,
         )
-        db.add(nuevo_log)
-        db.commit()
-    except Exception as e:
-        if "db" in locals():
-            db.rollback()
-        print(f"Error guardando auditoría: {e}")
-        st.warning(f"Error guardando auditoria:{e}")
-    finally:
-        if "db" in locals():
-            db.close()
-
-
+        """
+    )
+    CONN.execute(
+        """
+        INSERT INTO auditoria_logs (fecha_hora, usuario, rol, accion, modulo, detalle)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (  
+           ahora_col,
+            str(usuario_log),
+            str(rol_log),
+            str(accion),
+            "SIGEC",
+            detalle_completo,
+        ),
+    )
+    conn.commit()
+    conn.close()
+    
 # Configuración inicial de la página
 st.set_page_config(
     page_title="SIGEC - Sistema de Registro de Homicidios", layout="wide"
