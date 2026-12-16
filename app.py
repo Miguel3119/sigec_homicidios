@@ -2220,6 +2220,7 @@ elif  opcion_menu == "Editar / Modificar Caso":
                             n_barrio = caso_db.barrio
                             n_zona = caso_db.zona
 
+                        st.write("DEBUG es_investigador_emp:", es_investigador_emp, "rol:", st.session_state.get("rol"))
                         if not es_investigador_emp:
 
                             caso_db.extemporaneo = n_ext
