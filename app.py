@@ -218,7 +218,7 @@ def autenticar_usuario(username_input, password_input):
                     "comision,guadalupe",
                     "ubic.la_plata",
                     "comision.yaguara",
-                }
+                }:
                     rol_asignado = "investigador_emp"
 
                 nombre_base = (usuario_db.nombre_completo or usuario_db.correo).strip()
