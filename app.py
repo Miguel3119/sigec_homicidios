@@ -79,6 +79,48 @@ st.set_page_config(
     page_title="SIGEC - Sistema de Registro de Homicidios", layout="wide"
 )
 
+st.markdown(
+    """
+    <style>
+     /* Fondo general suave y limpio */
+     .stApp {
+       background: linear-gradient(180deg, #f4f7fb 0%, #eef2f7 100%);
+     }
+     /* Barra lateral con tono oscuro institucional */
+     [data-testid="stSidebar"] {
+       background-color: #0f2537;
+     }
+     [data-testid="stSidebar"] * {
+       color: #f1f5f9 !important;
+     }
+     /* Tarjetas / contenedores de formularios */
+     [data-testid="stForm"] {
+       background-color: #ffffff;
+       border: 1px solid #dbe4ee;
+       border-radius: 12px;
+       padding: 1.25rem;
+       box-shadow: 0 4px 14px rgba(15, 37, 55, 0.05);
+     }
+     /* Botones principales */
+     .stButton > button,
+     [data-testid="stFormSubmitButton"] > button {
+        background-color: #134e6f;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 0.5rem 1.1rem;
+     }
+     .stButton > button:hover,
+     [data-testid="stFormSubmitButton"] > button:hover {
+       background-color: #0c354c;
+       color: #ffffff;
+     }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # Crear directorio seguro para fotos si no existe
 CARPETA_FOTOS = os.path.join("static", "fotos_indiciados")
 if not os.path.exists(CARPETA_FOTOS):
