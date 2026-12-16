@@ -44,6 +44,42 @@ def asegurar_usuarios_iniciales():
             "clave": os.getenv("CLAVE_UBIC_PITALITO", "Consulta"),
             "rol": "investigador_emp",
         },
+         {
+            "nombre_completo": "UBIC BARAYA",
+            "correo": "ubic.baraya",
+            "clave": os.getenv("CLAVE_UBIC_BARAYA", "Consulta"),
+            "rol": "investigador_emp",
+        },
+         {
+            "nombre_completo": "UBIC CAMPOALEGRE",
+            "correo": "ubic.campoalegre",
+            "clave": os.getenv("CLAVE_UBIC_CAMPOALEGRE", "Consulta"),
+            "rol": "investigador_emp",
+        },
+         {
+            "nombre_completo": "UBIC GARZON",
+            "correo": "ubic.garzon",
+            "clave": os.getenv("CLAVE_UBIC_GARZON", "Consulta"),
+            "rol": "investigador_emp",
+        },
+         {
+            "nombre_completo": "COMISION GUADALUPE",
+            "correo": "comision.guadalupe",
+            "clave": os.getenv("CLAVE_COMISION_GUADALUPE", "Consulta"),
+            "rol": "investigador_emp",
+        },
+        {
+            "nombre_completo": "UBIC LA PLATA",
+            "correo": "ubic.la_plata",
+            "clave": os.getenv("CLAVE_UBIC_LA_PLATA", "Consulta"),
+            "rol": "investigador_emp",
+        },
+        {
+            "nombre_completo": "COMISION YAGUARA",
+            "correo": "comision.yaguara",
+            "clave": os.getenv("CLAVE_COMISION_YAGUARA", "Consulta"),
+            "rol": "investigador_emp",
+        },
     ]
 
     db = SessionLocal()
