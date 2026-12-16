@@ -210,7 +210,15 @@ def autenticar_usuario(username_input, password_input):
                     rol_asignado = "editor"
                 elif identificador == "orlando.luna":
                     rol_asignado = "Administrador del Sistema"
-                elif identificador == "ubic.pitalito":
+                elif identificador in { 
+                    "ubic.pitalito",
+                    "ubic.baraya",
+                    "ubic.campoalegre",
+                    "ubic.garzon",
+                    "comision,guadalupe",
+                    "ubic.la_plata",
+                    "comision.yaguara",
+                }
                     rol_asignado = "investigador_emp"
 
                 nombre_base = (usuario_db.nombre_completo or usuario_db.correo).strip()
@@ -241,7 +249,46 @@ JURISDICCION_POR_USUARIO = {
         "PITALITO",
         "SAN AGUSTIN",
         "SALADOBLANCO",
-    ]
+    ],
+    "ubic.baraya": [
+        "BARAYA",
+        "COLOMBIA",
+        "TELLO",
+        "VILLAVIEJA",
+    ],
+    "ubic.campoalegre": [
+        "ALGECIRAS",
+        "CAMPOALEGRE",
+        "HOBO",
+    ],
+    "ubic.garzon": [
+        "AGRADO",
+        "GARZÓN",
+        "GIGANTE",
+        "PITAL",
+        "TARQUI",
+    ],
+    "comision.guadalupe": [
+        "ACEVEDO",
+        "ALTAMIRA",
+        "ELIAS",
+        "GUADALUPE",
+        "SUAZA",
+        "TIMANÁ",
+    ],
+    "ubic.la_plata": [
+        "NATAGA",
+        "LA ARGENTINA",
+        "LA PLATA",
+        "TESALIA",
+        "PAICOL",
+    ],
+      "comision.yaguara": [
+        "IQUIRA",
+        "SANTA MARÍA",
+        "TERUEL",
+        "YAGUARÁ",
+    ],
 }
 if not st.session_state["autenticado"]:
     st.title("🔒 Control de Acceso: SIGEC-H")
@@ -2219,8 +2266,7 @@ elif  opcion_menu == "Editar / Modificar Caso":
                             n_vereda = caso_db.vereda
                             n_barrio = caso_db.barrio
                             n_zona = caso_db.zona
-
-                        st.write("DEBUG es_investigador_emp:", es_investigador_emp, "rol:", st.session_state.get("rol"))
+        
                         if not es_investigador_emp:
 
                             caso_db.extemporaneo = n_ext
